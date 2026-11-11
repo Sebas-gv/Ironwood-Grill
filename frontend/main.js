@@ -439,6 +439,21 @@ if (orderForm && receiptContainer) {
     });
 }
 
+// <------------------------------- Reset Order Button ------------------------------------------>
+if (orderForm) {
+    orderForm.addEventListener("reset", function () { // Add an event listener to the reset button to hide the receipt and recalculate the order total
+        console.log("Reset button clicked!");
+
+        if (receiptContainer) {
+            receiptContainer.hidden = true;
+        }
+
+        setTimeout(function () { // Use setTimeout to ensure the order total is updated after the form reset has completed
+            updateOrderTotal();
+        }, 0);
+    });
+}
+
 
 // Download the receipt as a PDF using the browser's print option
 const downloadPdfBtn = document.querySelector("#download-pdf-btn");

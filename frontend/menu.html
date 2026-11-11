@@ -6,7 +6,7 @@
     <title>Menu | Ironwood Grill</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
-    <script src="main.js" defer></script>
+    <script src="main.js" defer></script> 
 </head>
 <body>
 
@@ -15,7 +15,7 @@
 
         <nav>
             <a href="index.html">Home</a>
-            <a href="menu.html">Menu</a>
+            <a class="active" href="menu.html">Menu</a> <!-- Navigation links for the website. The "Menu" link is highlighted as active. -->
         </nav>
     </header>
 
@@ -138,8 +138,12 @@
                 <button id="generate-receipt" type="submit">
                     Generate Receipt
                 </button>
-            </section>
 
+                <button type="reset" id="reset-order">
+                    Reset Order
+                </button>
+            </section>
+            
         </form>
 
         <div id="receipt-container" hidden>

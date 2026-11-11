@@ -102,6 +102,11 @@ header nav a:hover {
     color: var(--accent-color);
 }
 
+/* Highlights the active navigation link */
+nav a.active {
+    color: var(--accent-color);
+}
+
 .order-btn {
     display: inline-block;
     background-color: var(--accent-color);
@@ -356,6 +361,21 @@ footer a {
     color: var(--accent-color);
 }
 
+/* Styles the Reset Order button */
+#reset-order {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 2px solid var(--accent-color);
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer; /* Changes the cursor to a pointer when hovered */
+    transition: all 0.3s ease;
+}
+
+#reset-order:hover {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+}
 
 /* Styles the images displayed on each menu card */
 .menu-image {
