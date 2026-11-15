@@ -473,3 +473,73 @@ footer a {
         display: none;
     }
 }
+
+/* Styles the price of each item in the cart */
+.cart-items-price {
+  color: var(--accent-color);
+  font-weight: bold;
+}
+
+/* Styles the quantity of each item in the cart */
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Styles the price of each item in the cart */
+.cart-item-price {
+    margin-left: auto;
+    margin-right: 16px;
+}
+
+/* Styles the buttons for each item in the cart */
+.cart-item-button svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--accent-color);
+    vertical-align: middle;
+}
+/* styles each individual button.*/
+.cart-item-button {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+}
+
+/* styles the container holding all three buttons. */
+.cart-item-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.empty-cart-message {
+    text-align: center;
+    font-size: 18px;
+    color: var(--accent-color);
+   padding: 20px;
+}
+
+/* Styles the quantity controls for each menu item */
+.menu-quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Styles the minus and plus buttons for adjusting menu item quantities */
+.menu-quantity-minus,
+.menu-quantity-plus {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+}
