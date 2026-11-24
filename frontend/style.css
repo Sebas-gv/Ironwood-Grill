@@ -1,8 +1,22 @@
+:root {
+    --primary-color: #121212;
+    --secondary-color: #1E1E1E;
+    --accent-color: #C6A15B;
+    --text-color: #F5F0E6;
+}
+
 #food-gallery img {
     width: 400px;
     max-width: 100%;
     height: 300px;
     object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease; /* Smooth transition for hover effect */
+}
+
+#food-gallery img:hover {
+    transform: scale(1.05); /* Slightly enlarges the image on hover for a zoom effect */
 }
 
 .carousel {
@@ -21,19 +35,20 @@
 }
 
 .carousel-controls button {
-    background-color: #19382E;
-    color: #C6A15B;
-    border: 2px solid #C6A15B;
+    background-color: var(--primary-color);
+    color: var(--accent-color);
+    border: 2px solid var(--accent-color);
     padding: 12px 20px;
-    border-radius: 8px;
+    border-radius: 6px;
     cursor: pointer;
     font-size: 16px;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease; /* Smooth transition for hover effect */
 }
 
 .carousel-controls button:hover {
-    background-color: #C6A15B;
-    color: #19382E;
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+     transform: translateY(-3px);   /* Adds a subtle lift effect on hover */
 }
 
 @media (max-width: 480px) {
@@ -44,8 +59,8 @@
 }
 
 body {
-    background-color: #F5F0E6;
-    color: #19382E;
+    background-color: var(--primary-color);
+    color: var(--text-color);
     font-family: Arial, sans-serif;
     margin: 0;
     min-height: 100vh;
@@ -58,25 +73,44 @@ main {
 }
 
 header {
-    background-color: #19382E;
-    color: #C6A15B;
+    background-color: var(--secondary-color);
+    color: var(--accent-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 20px 40px;
 }
 
+header p {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: var(--accent-color);
+    margin: 0;
+}
+
 header nav a {
-    color: #F5F0E6;
+    color: var(--text-color);
     text-decoration: none;
     margin-left: 20px;
     font-weight: bold;
+    font-size: 16px;
+    transition: color 0.3s ease;
+}
+
+header nav a:hover {
+    color: var(--accent-color);
+}
+
+/* Highlights the active navigation link */
+nav a.active {
+    color: var(--accent-color);
 }
 
 .order-btn {
     display: inline-block;
-    background-color: #C6A15B;
-    color: #19382E;
+    background-color: var(--accent-color);
+    color: var(--primary-color);
     padding: 14px 28px;
     border-radius: 8px;
     text-decoration: none;
@@ -84,27 +118,30 @@ header nav a {
     margin-top: 20px;
     transition: background-color 0.3s ease, color 0.3s ease;
     font-size: 18px;
+    border-radius: 6px;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .order-btn:hover {
-    background-color: #19382E;
-    color: #C6A15B;
+    background-color: var(--secondary-color);
+    color:  var(--accent-color);
+    transform: translateY(-3px); /* Adds a subtle lift effect on hover */
 }
 
 #food-gallery {
     text-align: center;
-    padding: 50px 20px;
+    padding: 60px 20px;
 }
 
 #food-gallery h2 {
     font-size: 32px;
-    color: #19382E;
+    color: var(--accent-color);
     margin-bottom: 30px;
 }
 
 footer {
-    background-color: #19382E;
-    color: #F5F0E6;
+    background-color: var(--secondary-color);
+    color: var(--text-color);
     text-align: center;
     padding: 30px 20px;
 }
@@ -122,6 +159,7 @@ footer a {
 
 #receipt-container {
     background-color: white;
+    color: #222222;
     width: 350px;
     max-width: calc(100% - 30px);
     box-sizing: border-box;
@@ -193,15 +231,26 @@ footer a {
 /* Homepage hero section */
 .hero {
     text-align: center;
-    padding: 80px 20px;
+    padding: 120px 20px;
+    background-image:
+        linear-gradient( /* Creates a dark overlay on top of the background image */
+            rgba(0, 0, 0, 0.65), /* Dark overlay for better text visibility */
+            rgba(0, 0, 0, 0.65)
+        ),
+        url("images/ribeye.png");
+    background-size: cover; /* Ensures the background image covers the entire hero section */
+    background-position: center;/* Centers the background image */
+    background-repeat: no-repeat; /* Prevents the background image from repeating */
 }
 
 /* Styles the main heading on the homepage */
 .hero h1 {
     font-size: 48px;
     font-weight: bold;
-    color: #19382E;
+    color: var(--accent-color);
     margin-bottom: 20px;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7); /* Adds a subtle shadow to the text for better readability against the background image */
 }
 
 /* Styles the description in the homepage hero section */
@@ -210,6 +259,8 @@ footer a {
     line-height: 1.6;
     max-width: 650px;
     margin: 0 auto;
+    color: var(--text-color);
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
 }
 
 /* Adjusts the homepage hero section for mobile screens */
@@ -221,6 +272,7 @@ footer a {
 
     .hero h1 {
         font-size: 30px;
+        line-height: 1.2;
     }
 
     /* Stacks the restaurant name and navigation on mobile */
@@ -243,11 +295,17 @@ footer a {
 
 /* Styles each restaurant menu item as a card */
 .menu-grid section {
-    background-color: #FFFFFF;
-    border: 1px solid #C6A15B;
+    background-color: var(--secondary-color);
+    border: 1px solid var(--accent-color);
     border-radius: 12px;
     padding: 25px;
     min-width: 0;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.menu-grid section:hover { /* Adds a subtle lift effect and shadow on hover */
+    transform: translateY(-5px);/* Moves the card up slightly */
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
 }
 
 /* Displays menu cards in one column on mobile screens */
@@ -261,18 +319,33 @@ footer a {
 
 /* Styles the restaurant's order summary */
 .order-summary {
-    background-color: #FFFFFF;
-    border: 1px solid #C6A15B;
+    background-color: var(--secondary-color);
+    border: 1px solid var(--accent-color);
+    color: var(--text-color);
     border-radius: 12px;
     padding: 25px;
     max-width: 600px;
     margin: 30px auto;
 }
 
+/* Styles the heading of the order summary */
+.order-summary h2 {
+    color: var(--accent-color);
+    font-size: 26px;
+    margin-bottom: 20px;
+}
+
+/* Styles the total amount in the order summary */
+.order-summary span {
+    color: var(--accent-color);
+    font-weight: bold;
+    font-size: 20px;
+}
+
 /* Styles the Generate Receipt button */
 #generate-receipt {
-    background-color: #19382E;
-    color: #FFFFFF;
+    background-color: var(--accent-color);
+    color: var(--primary-color);
     border: none;
     padding: 14px 28px;
     border-radius: 8px;
@@ -284,10 +357,25 @@ footer a {
 
 /* Changes the Generate Receipt button when hovered */
 #generate-receipt:hover {
-    background-color: #C6A15B;
-    color: #19382E;
+    background-color: var(--secondary-color);
+    color: var(--accent-color);
 }
 
+/* Styles the Reset Order button */
+#reset-order {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 2px solid var(--accent-color);
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer; /* Changes the cursor to a pointer when hovered */
+    transition: all 0.3s ease;
+}
+
+#reset-order:hover {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+}
 
 /* Styles the images displayed on each menu card */
 .menu-image {
@@ -295,6 +383,11 @@ footer a {
     height: 220px;
     object-fit: cover;
     border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+
+.menu-image:hover {
+    transform: scale(1.03);
 }
 
 /* Centers the heading on the restaurant menu page */
@@ -308,6 +401,24 @@ footer a {
     max-width: 100%;
     box-sizing: border-box;
     padding: 8px;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+}
+
+/* Styles the price of each menu item */
+.menu-price {
+    color: var(--accent-color);
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* Styles the heading of each menu item */
+.menu-grid section h2 {
+    color: var(--text-color);
+    font-size: 24px;
+    margin-bottom: 10px;
 }
 
 /* Adds spacing around the menu on smaller screens */
@@ -329,6 +440,13 @@ footer a {
     body * {
         visibility: hidden;
     }
+
+    header,
+    main > h1,
+    #order-form,
+    footer {
+       display: none;
+}
 
     /* Show only the receipt and its contents */
     #receipt-container,
@@ -354,4 +472,74 @@ footer a {
     #download-pdf-btn {
         display: none;
     }
+}
+
+/* Styles the price of each item in the cart */
+.cart-items-price {
+  color: var(--accent-color);
+  font-weight: bold;
+}
+
+/* Styles the quantity of each item in the cart */
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Styles the price of each item in the cart */
+.cart-item-price {
+    margin-left: auto;
+    margin-right: 16px;
+}
+
+/* Styles the buttons for each item in the cart */
+.cart-item-button svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--accent-color);
+    vertical-align: middle;
+}
+/* styles each individual button.*/
+.cart-item-button {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+}
+
+/* styles the container holding all three buttons. */
+.cart-item-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.empty-cart-message {
+    text-align: center;
+    font-size: 18px;
+    color: var(--accent-color);
+   padding: 20px;
+}
+
+/* Styles the quantity controls for each menu item */
+.menu-quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Styles the minus and plus buttons for adjusting menu item quantities */
+.menu-quantity-minus,
+.menu-quantity-plus {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
 }

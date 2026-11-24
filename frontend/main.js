@@ -187,6 +187,8 @@ const menuItems = [
 const orderTotalElement = document.querySelector("#order-total");
 const orderSubtotalElement = document.querySelector("#order-subtotal");
 const gstElement = document.querySelector("#gst-amount");
+const cartCountElement = document.querySelector("#cart-count");
+const cartItemsElement = document.querySelector("#cart-items"); // this selects the element that displays the list of items in the cart.
 
 
 // <------------------------------- Quantity validation ------------------------------------------>
@@ -229,6 +231,11 @@ function validateQuantity(input, itemName) {
 function updateOrderTotal() {
 
     let orderTotalCents = 0; // calculate the total price in cents for the order
+    let cartCount = 0; // calculate the total number of items in the cart
+
+    if (cartItemsElement) {
+        cartItemsElement.innerHTML = ""; // clear the cart items
+    }
 
     menuItems.forEach(function (item) {
         // Get the quantity of the item
@@ -248,8 +255,111 @@ function updateOrderTotal() {
 
         subtotalElement.textContent = totalDollars;
 
+        cartCount += quantity; // what this does is it adds the quantity of each item to the cartCount variable, which keeps track of the total number of items in the cart.
         orderTotalCents += totalCents;
+
+        if (cartItemsElement && quantity > 0) {  
+            const itemElement = document.createElement("div"); // create a new paragraph element to display the item name, quantity, and total price in the cart summary
+            itemElement.classList.add("cart-item");
+
+
+            // -------------------------Create a minus button to decrease the quantity of the item in the cart summary-----------------------------
+
+            const minusButton = document.createElement("button"); 
+            minusButton.textContent = "-";
+
+            minusButton.setAttribute("type", "button");
+
+            minusButton.setAttribute("aria-label", "Decrease quantity"); 
+
+            minusButton.classList.add("cart-item-button"); 
+
+            minusButton.addEventListener("click", function () { 
+                quantityInput.value = Math.max(0, quantity - 1); // decrease the quantity by 1, but not below 0
+                updateOrderTotal(); // update the order total after decreasing the quantity
+            });
+
+            //------------------Create a plus button to increase the quantity of the item in the cart summary-----------------------------
+
+            const plusButton = document.createElement("button");
+            plusButton.textContent = "+";
+
+            plusButton.setAttribute("type", "button"); 
+
+            plusButton.setAttribute("aria-label", "Increase quantity"); 
+
+            plusButton.classList.add("cart-item-button"); 
+
+            plusButton.addEventListener("click", function () { 
+                quantityInput.value = Math.min(20, quantity + 1);
+                updateOrderTotal(); // update the order total after increasing the quantity
+            });
+
+            // ----------------------Create a remove button to remove the item from the cart summary-----------------------------
+
+            const removeButton = document.createElement("button");
+            removeButton.setAttribute("type", "button");
+            removeButton.setAttribute("aria-label", "Remove item");
+            removeButton.classList.add("cart-item-button");
+
+            removeButton.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg"
+               width="18" height="18"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+               <path d="M3 6h18"/>
+               <path d="M8 6V4h8v2"/>
+               <path d="M19 6l-1 14H6L5 6"/>
+               <path d="M10 11v6"/>
+               <path d="M14 11v6"/>
+              </svg>
+            `; // use an SVG icon for the remove button
+
+            removeButton.addEventListener("click", function () {
+                quantityInput.value = 0; // set the quantity to 0
+                updateOrderTotal(); 
+            });
+
+            const itemPrice = document.createElement("span"); // create a new span element to display the item price in the cart summary
+            itemPrice.classList.add("cart-item-price"); // add a class to the span element for styling
+
+            itemPrice.textContent = `$${totalDollars}`; 
+            itemElement.textContent = `${item.name} × ${quantity}`; 
+
+            // Create a container for the buttons
+            const buttonContainer = document.createElement("div");
+            buttonContainer.classList.add("cart-item-buttons");
+
+            // Add the buttons to the container
+            buttonContainer.appendChild(minusButton); 
+            buttonContainer.appendChild(plusButton); 
+            buttonContainer.appendChild(removeButton); 
+
+            //dd the price and button container to the cart item
+            itemElement.appendChild(itemPrice); // add the span element to the paragraph element
+            itemElement.appendChild(buttonContainer); // add the button container to the paragraph element
+
+            cartItemsElement.appendChild(itemElement); // add the paragraph element to the cart summary section
+            }
     });
+
+
+       if (cartCountElement) { // what this does is it checks if the cartCountElement exists before trying to update its text content. If it exists, it updates the text content with the current cart count.
+            cartCountElement.textContent = cartCount; // update the cart count in the order summary section
+        }
+
+        // Check if the cart is empty and display a message in the cart
+         if (cartCount === 0 && cartItemsElement) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.classList.add("empty-cart-message");
+            emptyMessage.textContent = "Your cart is empty";
+            cartItemsElement.appendChild(emptyMessage);
+         }
 
     const gstCents = Math.round(orderTotalCents * 0.05);
     // calculate the GST in cents (5% of the order total)
@@ -280,6 +390,36 @@ menuItems.forEach(function (item) {
     if (quantityInput) {
         quantityInput.addEventListener("input", updateOrderTotal);
     }
+});
+
+// Quantity buttons for all dishes
+menuItems.forEach(function (item) {
+
+    const quantityInput = document.querySelector(`#${item.id}-quantity`);
+
+    if (!quantityInput) {
+        return;
+    }
+
+    const controls = quantityInput.closest(".menu-quantity-controls");
+
+    if (!controls) {
+        return;
+    }
+
+    const plusButton = controls.querySelector(".menu-quantity-plus");
+    const minusButton = controls.querySelector(".menu-quantity-minus");
+
+    plusButton.addEventListener("click", function () {
+        quantityInput.value = Math.min(20, Number(quantityInput.value) + 1);
+        updateOrderTotal();
+    });
+
+    minusButton.addEventListener("click", function () {
+        quantityInput.value = Math.max(0, Number(quantityInput.value) - 1);
+        updateOrderTotal();
+    });
+
 });
 
 if (orderTotalElement) {
@@ -436,6 +576,21 @@ if (orderForm && receiptContainer) {
             orderTotalElement.textContent,
             "receipt-total"
         );
+    });
+}
+
+// <------------------------------- Reset Order Button ------------------------------------------>
+if (orderForm) {
+    orderForm.addEventListener("reset", function () { // Add an event listener to the reset button to hide the receipt and recalculate the order total
+        console.log("Reset button clicked!");
+
+        if (receiptContainer) {
+            receiptContainer.hidden = true;
+        }
+
+        setTimeout(function () { // Use setTimeout to ensure the order total is updated after the form reset has completed
+            updateOrderTotal();
+        }, 0);
     });
 }
 
