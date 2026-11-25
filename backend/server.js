@@ -3,161 +3,136 @@ import path from 'path';
 import crypto from 'crypto';
 import fs from 'fs';
 import nodemailer from 'nodemailer';
+import jwt from 'jsonwebtoken';
 import connectDB from './config/db.js';
+import User from './User.js';
 
 // Connect to the database
 await connectDB();
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
 const publicPath = path.join(import.meta.dirname, '../frontend/public');
 const viewsPath = path.join(import.meta.dirname, '../frontend/views');
-const usersFile = path.join(import.meta.dirname, 'users.json');
+//const usersFile = path.join(import.meta.dirname, 'users.json');
 
-app.use(express.static(publicPath));
+//app.use(express.static(publicPath));
 
-// ---------- USERS ----------
-function getUsers() {
-    return JSON.parse(fs.readFileSync(usersFile, 'utf8'));
-}
-
-function saveUsers(users) {
-    fs.writeFileSync(usersFile, JSON.stringify(users, null, 2));
-}
-
-// ---------- HASH ----------
+// ---------- HELPERS ----------
 function hashPassword(password, salt) {
-    return crypto.pbkdf2Sync(password, salt, 10, 64, 'sha512').toString('hex');
+    return crypto.pbkdf2Sync(password, salt, 210000, 64, 'sha512').toString('hex');
 }
 
-function generateSalt(length) {
-    return crypto.randomBytes(length).toString('hex');
+// Reads the token cookie and returns the user data, or null if invalid or expired
+function getUser(req) {
+    const cookie = (req.headers.cookie || '').split('; ').find(c => c.startsWith('token='));
+    if (!cookie) return null;
+    try {
+        return jwt.verify(cookie.slice('token='.length), process.env.JWT_SECRET);
+    } catch {
+        return null;
+    }
 }
 
-// ---------- EMAIL ----------
+const isStaff = (role) => role === 'employee' || role === 'admin';
 
-
-// ---------- SESIOn (IN MEMORY - FOR NOW) ----------
-const sessions = new Map(); // token -> { username, email, role, loginAs }
-
-function getCookie(req, name) {
-    const cookies = req.headers.cookie || '';
-    const match = cookies.split('; ').find(c => c.startsWith(name + '='));
-    return match ? match.split('=')[1] : null;
-}
-
+// ---------- MIDDLEWARE ----------
 function requireLogin(req, res, next) {
-    const user = sessions.get(getCookie(req, 'sid'));
-    if (!user) return res.redirect('/login');
-    req.user = user;
+    req.user = getUser(req);
+    if (!req.user) return res.redirect('/login');
     next();
 }
 
-// ---------- ACCESS LEVELS ----------
- // TO DO
-//
-function requireRole(...allowedRoles) {
-    return (req, res, next) => {
-        if (!allowedRoles.includes(req.user.role)) {
-            return res.status(403).json({ message: 'Forbidden' });
-        }
-        next();
-    };
+function requireStaff(req, res, next) {
+    if (!isStaff(req.user.role) || req.user.loginAs !== 'staff') return res.redirect('/');
+    next();
 }
 
 // ---------- PAGES ----------
-// If we have a sesion go directly to index
-function redirectIfLoggedIn(req, res, next) {
-    if (sessions.has(getCookie(req, 'sid'))) return res.redirect('/');
-    next();
-}
+const sendView = (file) => (req, res) => res.sendFile(path.join(viewsPath, file));
 
-app.get('/', requireLogin, (req, res) => {
-    res.sendFile(path.join(viewsPath, 'index.html'));
-});
+app.get(['/', '/index.html'], requireLogin, sendView('index.html'));
+app.get(['/menu', '/menu.html'], requireLogin, sendView('menu.html'));
+app.get('/dashboard', requireLogin, requireStaff, sendView('dashboard.html'));
+app.get('/login', sendView('login.html'));
+app.get('/register', sendView('register.html'));
 
-app.get('/login', redirectIfLoggedIn, (req, res) => {
-    res.sendFile(path.join(viewsPath, 'login.html'));
-});
-
-app.get('/register', redirectIfLoggedIn, (req, res) => {
-    res.sendFile(path.join(viewsPath, 'register.html'));
-});
+// CSS, JavaScript and images
+app.use(express.static(publicPath));
 
 // ---------- API ----------
-// D
 app.get('/api/me', requireLogin, (req, res) => {
-    const { username, email, role, loginAs } = req.user;
-    res.json({ username, email, role, loginAs });
+    res.json(req.user);
 });
 
-// ---------- REGISTER ----------
 app.post('/register', async (req, res) => {
-
     const { username, email, password } = req.body;
 
     if (!username || !email || !password) {
         return res.status(400).json({ message: 'Missing fields' });
     }
 
-    const users = getUsers();
-
-    const existingUser = users.find(user =>
-        user.username === username || user.email === email
-    );
-
-    if (existingUser) {
-        return res.status(409).json({ message: 'User already exists' });
+    // Always check on the server too
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/[^a-zA-Z0-9]/.test(password)) {
+        return res.status(400).json({ message: 'Please meet all password requirements.' });
     }
 
-    const salt = generateSalt(16);
-    const hashedPassword = hashPassword(password, salt);
+    const salt = crypto.randomBytes(16).toString('hex');
 
-    // The rol start with user it change manually after
-    users.push({ username, email, role: 'user', salt, hashedPassword });
-    saveUsers(users);
-
-    await sendWelcomeEmail(username, email);
+    try {
+        // Every new account starts with the "user" role
+        await User.create({
+            username: String(username),
+            email: String(email).toLowerCase(),
+            salt,
+            hashedPassword: hashPassword(String(password), salt)
+        });
+    } catch (error) {
+        // 11000 is MongoDB's "duplicate value" error
+        if (error.code === 11000) {
+            return res.status(409).json({ message: 'User already exists' });
+        }
+        throw error;
+    }
 
     res.status(201).json({ message: 'User registered successfully!' });
 });
 
-// ---------- LOGIN ----------
-app.post('/login', (req, res) => {
-
+app.post('/login', async (req, res) => {
     const { email, password, loginAs } = req.body;
 
-    const user = getUsers().find(u => u.email === email);
+    // String() stops people from sending objects as a database query
+    const user = await User.findOne({ email: String(email).toLowerCase() });
 
     if (!user || hashPassword(String(password), user.salt) !== user.hashedPassword) {
         return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    const chosen = loginAs === 'staff' ? 'staff' : 'customer';
+    if (loginAs === 'staff' && !isStaff(user.role)) {
+        return res.status(403).json({ message: 'This account does not have staff access.' });
+    }
 
-    const token = crypto.randomBytes(32).toString('hex');
-    sessions.set(token, {
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        loginAs: chosen
-    });
+    // Create the JWT (valid for 1 hour)
+    const token = jwt.sign(
+        { username: user.username, role: user.role, loginAs },
+        process.env.JWT_SECRET,
+        { expiresIn: '1h' }
+    );
 
-    res.setHeader('Set-Cookie', `sid=${token}; HttpOnly; SameSite=Strict; Path=/`);
-    res.json({ message: 'Login successful!' });
+    // HttpOnly: browser JavaScript cannot read the token
+    res.setHeader('Set-Cookie', `token=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600`);
+    res.json({ redirect: loginAs === 'staff' ? '/dashboard' : '/' });
 });
 
-// ---------- LOGOUT ----------
 app.post('/logout', (req, res) => {
-    sessions.delete(getCookie(req, 'sid'));
-    res.setHeader('Set-Cookie', 'sid=; HttpOnly; Path=/; Max-Age=0');
+    // Delete the cookie
+    res.setHeader('Set-Cookie', 'token=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
     res.json({ message: 'Logged out' });
 });
 
-// ---------- START ----------
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+    console.log(`Server running on http://localhost:${PORT}`);
 });

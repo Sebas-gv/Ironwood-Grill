@@ -1,6 +1,3 @@
-// Un solo script para todas las páginas (login, register e index).
-// Cada bloque solo se activa si el elemento existe en la página actual.
-
 const $ = (id) => document.getElementById(id);
 const message = $('message');
 
@@ -21,7 +18,7 @@ if ($('loginForm')) {
 
         const email = $('email').value.trim();
         const password = $('password').value;
-        // El botón que se presionó: "customer" o "staff"
+        // The button that was clicked: "customer" or "staff"
         const loginAs = event.submitter?.value || 'customer';
 
         if (!email || !password) {
@@ -35,7 +32,7 @@ if ($('loginForm')) {
                 message.textContent = data.message;
                 return;
             }
-            window.location.href = '/';
+            window.location.href = data.redirect || '/';
         } catch (error) {
             message.textContent = 'Something went wrong.';
             console.error(error);
@@ -106,12 +103,12 @@ if ($('registerForm')) {
 
 // ---------- INDEX ----------
 if ($('logoutButton')) {
-    // El servidor ya protege la página; aquí solo mostramos los datos del usuario.
+    // The server already protects the page; here we only show the user data.
     fetch('/api/me')
         .then((res) => (res.ok ? res.json() : Promise.reject()))
         .then((user) => {
-            $('welcome').textContent = `Welcome, ${user.username}!`;
-            $('loginAs').textContent = `Signed in as ${user.loginAs}.`;
+            if ($('welcome')) $('welcome').textContent = `Welcome, ${user.username}!`;
+            if ($('loginAs')) $('loginAs').textContent = `Signed in as ${user.loginAs} (role: ${user.role}).`;
         })
         .catch(() => (window.location.href = '/login'));
 
