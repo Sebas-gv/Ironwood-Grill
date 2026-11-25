@@ -3,6 +3,10 @@ import path from 'path';
 import crypto from 'crypto';
 import fs from 'fs';
 import nodemailer from 'nodemailer';
+import connectDB from './config/db.js';
+
+// Connect to the database
+await connectDB();
 
 const app = express();
 const PORT = 3000;
