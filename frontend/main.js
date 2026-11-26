@@ -603,3 +603,5 @@ if (downloadPdfBtn) {
         window.print();
     });
 }
+
+//
