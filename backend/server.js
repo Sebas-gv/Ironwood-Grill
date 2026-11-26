@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'path';
 import crypto from 'crypto';
 import fs from 'fs';
-import nodemailer from 'nodemailer';
+import { sendWelcomeEmail } from './services/emailService.js';
 import jwt from 'jsonwebtoken';
 import connectDB from './config/db.js';
 import { User } from './models.js';
@@ -97,6 +97,11 @@ app.post('/register', async (req, res) => {
         }
         throw error;
     }
+
+// Send a welcome email to the new user
+console.log("Registration successful. Sending welcome email...");
+
+    await sendWelcomeEmail(username, email);
 
     res.status(201).json({ message: 'User registered successfully!' });
 });
