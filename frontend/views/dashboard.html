@@ -8,10 +8,11 @@
     <title>Staff Dashboard | Ironwood Grill</title>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="stylesheet" href="/frontend/public/style.css">
+    <link rel="stylesheet" href="/frontend/style.css">
 
     <script src="/auth.js" defer></script>
-    <script src="/frontend/public/dashboard.js" defer></script>
+    <script src="/frontend/dashboard.js" defer></script>
+    
 </head>
 
 <body class="dashboard-page">
@@ -24,10 +25,11 @@
         <div class="user-info">
             <p id="welcome"></p>
             <p id="loginAs"></p>
-
-            <button type="button" id="logoutButton">
+            <a href="/frontend/views/login.html">
+            <button type="button" id="logoutButton"  >
                 Log out
             </button>
+            </a>
         </div>
 
     </header>
