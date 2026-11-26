@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/frontend/public/style.css">
     <script src="/auth.js" defer></script>
 </head>
-<body class="login-page">
+<body>
     <main class="card">
         <div class="card-header">
             <h1>Welcome back</h1>
@@ -15,6 +15,10 @@
         </div>
 
         <form id="loginForm" novalidate>
+            <div class="button-group">
+                <button type="submit" name="loginAs" value="customer">Sign in as Customer</button>
+                <button type="submit" name="loginAs" value="staff" class="secondary">Sign in as Staff member</button>
+            </div>
             <div class="form-group">
                 <label for="email">Email address</label>
                 <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
@@ -25,10 +29,6 @@
                 <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
             </div>
 
-            <div class="button-group">
-                <button type="submit" name="loginAs" value="customer">Sign in as Customer</button>
-                <button type="submit" name="loginAs" value="staff" class="secondary">Sign in as Staff member</button>
-            </div>
             <p id="message" class="message" role="alert"></p>
         </form>
 
