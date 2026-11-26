@@ -5,7 +5,7 @@ import fs from 'fs';
 import nodemailer from 'nodemailer';
 import jwt from 'jsonwebtoken';
 import connectDB from './config/db.js';
-import User from './User.js';
+import { User } from './models.js';
 
 // Connect to the database
 await connectDB();
