@@ -1,101 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Staff Dashboard | Ironwood Grill</title>
-
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="stylesheet" href="/frontend/style.css">
-
+    <link rel="stylesheet" href="/style.css">
     <script src="/auth.js" defer></script>
-    <script src="/frontend/dashboard.js" defer></script>
-    
 </head>
-
-<body class="dashboard-page">
-
-    <!-- Header -->
-    <header class="management-header">
-
-        <h1>Management's View</h1>
-
-        <div class="user-info">
+<body>
+    <main class="card">
+        <div class="card-header">
+            <h1>Staff Dashboard</h1>
             <p id="welcome"></p>
             <p id="loginAs"></p>
-            <a href="/frontend/views/login.html">
-            <button type="button" id="logoutButton"  >
-                Log out
-            </button>
-            </a>
         </div>
-
-    </header>
-
-    <div class="management-layout">
-
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-
-            <nav class="navigation">
-
-                <button type="button" class="nav-button active"
-                    data-view="dashboard">
-                    Dashboard
-                </button>
-
-                <button type="button" class="nav-button"
-                    data-view="orders">
-                    Order Management
-                </button>
-
-                <button type="button" class="nav-button"
-                    data-view="menu">
-                    Menu Inventory
-                </button>
-
-                <button type="button" class="nav-button"
-                    data-view="inventory">
-                    Inventory Management
-                </button>
-
-                <button type="button" class="nav-button"
-                    data-view="sales">
-                    Sales
-                </button>
-
-            </nav>
-
-        </aside>
-
-        <!-- Main Content Area -->
-        <main class="management-content">
-
-            <section id="dashboard" class="view active">
-                <!-- Dashboard View -->
-            </section>
-
-            <section id="orders" class="view">
-                <!-- Order Management View -->
-            </section>
-
-            <section id="menu" class="view">
-                <!-- Menu Inventory View -->
-            </section>
-
-            <section id="inventory" class="view">
-                <!-- Inventory Management View -->
-            </section>
-
-            <section id="sales" class="view">
-                <!-- Sales Reporting View -->
-            </section>
-
-        </main>
-
-    </div>
-
+        <button type="button" id="logoutButton">Log out</button>
+    </main>
 </body>
 </html>
