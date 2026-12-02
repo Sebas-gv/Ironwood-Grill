@@ -5,7 +5,7 @@ import fs from 'fs';
 import { sendWelcomeEmail } from './services/emailService.js';
 import jwt from 'jsonwebtoken';
 import connectDB from './config/db.js';
-import { User } from './models.js';
+import { User, Product } from './models.js';
 
 // Connect to the database
 await connectDB();
@@ -67,6 +67,23 @@ app.use(express.static(publicPath));
 app.get('/api/me', requireLogin, (req, res) => {
     res.json(req.user);
 });
+
+//--------- Returns all available products--------
+ app.get('/api/products', async (req, res) => {
+    try {
+        const products = await Product.find({ available: true });
+
+        res.status(200).json(products);
+
+    } catch (error) {
+        console.error("Error retrieving products:", error.message);
+
+        res.status(500).json({
+            message: "Failed to retrieve products"
+        });
+    }
+});
+
 
 app.post('/register', async (req, res) => {
     const { username, email, password } = req.body;
