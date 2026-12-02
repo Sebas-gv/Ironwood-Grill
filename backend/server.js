@@ -1,11 +1,12 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import path from 'path';
 import crypto from 'crypto';
 import fs from 'fs';
 import { sendWelcomeEmail } from './services/emailService.js';
 import jwt from 'jsonwebtoken';
 import connectDB from './config/db.js';
-import { User, Product } from './models.js';
+import { User, Product, Order, Transaction } from './models.js';
 
 // Connect to the database
 await connectDB();
@@ -84,7 +85,155 @@ app.get('/api/me', requireLogin, (req, res) => {
     }
 });
 
+//--------- Create a new customer order --------
+app.post('/api/orders', async (req, res) => {
+    try {
+        // Check if the customer is logged in
+        const user = getUser(req);
 
+        if (!user) {
+            return res.status(401).json({
+                message: 'Unauthorized'
+            });
+        }
+
+        // Find the customer in MongoDB
+        const customer = await User.findOne({
+            username: user.username
+        });
+
+        if (!customer) {
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        // Retrieve and validate order items
+        const { items } = req.body || {};
+
+        if (!Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({
+                message: 'Invalid order data'
+            });
+        }
+
+        let subtotalCents = 0;
+        const orderItems = [];
+        const seenProducts = new Set();
+
+        // Validate and process each product
+        for (const item of items) {
+
+            if (!item) {
+                return res.status(400).json({
+                    message: 'Invalid order data'
+                });
+            }
+
+            const { productId, quantity } = item;
+
+            // Validate product ID and quantity
+            if (!mongoose.isObjectIdOrHexString(productId) ||
+                !Number.isInteger(quantity) ||
+                quantity < 1 ||
+                quantity > 20) {
+
+                return res.status(400).json({
+                    message: 'Invalid order data'
+                });
+            }
+
+            // Prevent duplicate products
+            const normalizedId = productId.toString().toLowerCase();
+
+            if (seenProducts.has(normalizedId)) {
+                return res.status(400).json({
+                    message: 'Duplicate product in order'
+                });
+            }
+
+            seenProducts.add(normalizedId);
+
+            // Retrieve the product from MongoDB
+            const product = await Product.findById(productId);
+
+            if (!product || !product.available) {
+                return res.status(400).json({
+                    message: `Product with ID ${productId} is not available`
+                });
+            }
+
+            // Calculate the subtotal using database prices
+            const priceCents = Math.round(product.price * 100);
+
+            subtotalCents += priceCents * quantity;
+
+            // Add the validated product to the order
+            orderItems.push({
+                productId: product._id,
+                quantity: quantity,
+                price: product.price
+            });
+        }
+
+        // Calculate GST and total amount
+        const gstCents = Math.round(subtotalCents * 0.05);
+        const totalCents = subtotalCents + gstCents;
+        const totalAmount = totalCents / 100;
+
+       // Create a MongoDB session
+const session = await mongoose.startSession();
+
+let order;
+let transaction;
+
+try {
+    await session.withTransaction(async () => {
+
+        // Create the order in MongoDB
+        [order] = await Order.create([{
+            customerId: customer._id,
+            items: orderItems,
+            totalAmount: totalAmount,
+            status: 'Pending'
+        }], { session });
+
+        // Create a simulated payment transaction
+        [transaction] = await Transaction.create([{
+            orderId: order._id,
+            customerId: customer._id,
+            amount: totalAmount,
+            paymentStatus: 'Paid',
+            paymentMethod: 'Simulated'
+        }], { session });
+
+    });
+
+} finally {
+    await session.endSession();
+}
+
+        // Return the order and transaction details
+        return res.status(201).json({
+            message: 'Order created successfully',
+            orderId: order._id,
+            transactionId: transaction._id,
+            subtotal: subtotalCents / 100,
+            gst: gstCents / 100,
+            totalAmount: totalAmount,
+            status: order.status
+        });
+
+    } catch (error) {
+        console.error('Error creating order:', error.message);
+
+        return res.status(500).json({
+            message: 'Failed to create order'
+        });
+    }
+});
+
+//--------- Register a new user --------
 app.post('/register', async (req, res) => {
     const { username, email, password } = req.body;
 
