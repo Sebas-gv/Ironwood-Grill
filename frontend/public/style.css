@@ -940,3 +940,8 @@ footer a {
         grid-template-columns: 1fr;
     }
 }
+
+#generate-receipt:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
