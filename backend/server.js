@@ -252,6 +252,7 @@ app.post("/api/orders", async (req, res) => {
       message: "Order created successfully",
       orderId: order._id,
       transactionId: transaction._id,
+      items: emailItems,
       subtotal: subtotalCents / 100,
       gst: gstCents / 100,
       totalAmount: totalAmount,
