@@ -168,21 +168,8 @@ setInterval(getCalgaryWeather, 900000);
 
 // <------------------------------- Menu ordering system ------------------------------------------>
 
-// Each menu item has a name, price in cents, and matching HTML IDs.
-// Keeping the menu in one array prevents repeating the same calculation ten times.
-
-const menuItems = [
-    { id: "ribeye", name: "Ribeye Steak", priceCents: 3499 },
-    { id: "burger", name: "Burger", priceCents: 1899 },
-    { id: "chicken", name: "Grilled Chicken", priceCents: 2499 },
-    { id: "salmon", name: "Grilled Salmon", priceCents: 2999 },
-    { id: "ribs", name: "BBQ Ribs", priceCents: 3299 },
-    { id: "filet", name: "Filet Mignon", priceCents: 3999 },
-    { id: "fries", name: "Loaded Fries", priceCents: 999 },
-    { id: "shrimp", name: "Shrimp Skewers", priceCents: 2199 },
-    { id: "tacos", name: "Steak Tacos", priceCents: 1799 },
-    { id: "lava", name: "Chocolate Lava Cake", priceCents: 1199 }
-];
+// Menu items will be loaded dynamically from MongoDB.
+let menuItems = [];
 
 const orderTotalElement = document.querySelector("#order-total");
 const orderSubtotalElement = document.querySelector("#order-subtotal");
@@ -352,6 +339,11 @@ function updateOrderTotal() {
        if (cartCountElement) { // what this does is it checks if the cartCountElement exists before trying to update its text content. If it exists, it updates the text content with the current cart count.
             cartCountElement.textContent = cartCount; // update the cart count in the order summary section
         }
+        
+        // Disable the receipt button when the cart is empty
+       if (generateReceiptButton) {
+          generateReceiptButton.disabled = cartCount === 0 || isSubmittingOrder;
+       }
 
         // Check if the cart is empty and display a message in the cart
          if (cartCount === 0 && cartItemsElement) {
@@ -380,6 +372,7 @@ function updateOrderTotal() {
     }
 }
 
+function initializeMenuControls() {
 
 // Add an event listener to every quantity input that recalculates the order.
 
@@ -426,6 +419,8 @@ if (orderTotalElement) {
     updateOrderTotal(); // initialize subtotals when the menu page loads
 }
 
+}
+
 
 // <------------------------------- Generate Receipt ------------------------------------------>
 
@@ -434,17 +429,37 @@ const generateReceiptButton = document.querySelector("#generate-receipt");
 const orderForm = document.querySelector("#order-form");
 
 const receiptContainer = document.querySelector("#receipt-container");
+let isSubmittingOrder = false;
+
+// Prevent multiple submissions while the order is being processed.
+// It is set to true when the form is submitted and reset to false when the order processing is complete.
+function setCartLocked(locked) {
+    const buttons = document.querySelectorAll(
+        ".menu-quantity-plus, .menu-quantity-minus, .cart-item-button, #order-form button[type='reset']"
+    );
+
+    buttons.forEach(function (button) {
+        button.disabled = locked;
+    });
+}
 
 if (orderForm && receiptContainer) {
 
     // check if the element exists before trying to add an event listener
 
-    orderForm.addEventListener("submit", function (event) {
+    orderForm.addEventListener("submit", async function (event) {
 
         // When the form is submitted the event listener will be triggered
         event.preventDefault(); // Prevent the form from refreshing the page
 
-        console.log("Generate Receipt button clicked!");
+        if (isSubmittingOrder) {
+            return;
+         }
+
+         // Check if the cart is empty before submitting the order
+         receiptContainer.hidden = true;
+
+        console.log("Place Order button clicked!");
 
         updateOrderTotal(); // make sure the totals match the validated quantities
 
@@ -495,17 +510,71 @@ if (orderForm && receiptContainer) {
             return; // Exit the function early if no items were ordered
         }
 
+        const orderItems = selectedItems.map(function (item) {
+            const input = document.querySelector(`#${item.id}-quantity`);
+
+            return {
+                productId: item.productId,
+                quantity: Number(input.value)
+            };
+        });
+
+console.log("Order items:", orderItems);
+
+let orderResponse;
+
+try {
+    isSubmittingOrder = true;
+    generateReceiptButton.disabled = true;
+
+    setCartLocked(true); // Disable the cart controls to prevent changes while the order is being processed
+
+    // Disable the button to prevent multiple submissions
+    const response = await fetch("/api/orders", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        items: orderItems
+    })
+});
+
+orderResponse = await response.json();
+
+if (!response.ok) {
+    throw new Error(orderResponse.message || "Failed to place order");
+}
+
+console.log("Order created:", orderResponse);
+
+} catch (error) {
+    console.error("Checkout error:", error);
+    alert(error.message);
+    return;
+
+} finally {
+    isSubmittingOrder = false;
+    updateOrderTotal();
+    setCartLocked(false);
+}
+
         receiptContainer.hidden = false;
-        // show the receipt container when the button is clicked
 
-        selectedItems.forEach(function (item) {
+        // show the receipt container when the order is successfully placed
+        const orderIdElement = document.createElement("p");
+        orderIdElement.textContent = `Order ID: ${orderResponse.orderId}`;
+        receiptItemsElement.appendChild(orderIdElement);
 
-            // Get the quantity of the item -------
-            const quantity = Number(
-                document.querySelector(`#${item.id}-quantity`).value
-            );
+        const orderStatusElement = document.createElement("p");
+        orderStatusElement.textContent = `Status: ${orderResponse.status}`;
+        receiptItemsElement.appendChild(orderStatusElement);
 
-            const itemSubtotal = (quantity * item.priceCents / 100).toFixed(2);
+        orderResponse.items.forEach(function (item) {
+
+            const quantity = item.quantity;
+
+            const itemSubtotal = (quantity * item.price).toFixed(2);
 
             // Create a list item for the receipt
             const receiptItem = document.createElement("li");
@@ -521,7 +590,7 @@ if (orderForm && receiptContainer) {
             // Create the quantity and individual price details
             const itemDetails = document.createElement("span");
 
-            itemDetails.textContent = `${quantity} @ $${(item.priceCents / 100).toFixed(2)}`;
+            itemDetails.textContent = `${quantity} @ $${item.price.toFixed(2)}`;
 
             itemDetails.classList.add("receipt-details");
 
@@ -560,28 +629,45 @@ if (orderForm && receiptContainer) {
         }
 
         addReceiptLine(
-            "Subtotal: ",
-            orderSubtotalElement.textContent,
-            "receipt-subtotal"
+          "Subtotal: ",
+           orderResponse.subtotal.toFixed(2),
+          "receipt-subtotal"
         );
 
-        addReceiptLine(
-            "GST: ",
-            gstElement.textContent,
-            "receipt-gst"
+         addReceiptLine(
+           "GST: ",
+            orderResponse.gst.toFixed(2),
+           "receipt-gst"
         );
 
-        addReceiptLine(
-            "Total: ",
-            orderTotalElement.textContent,
-            "receipt-total"
+         addReceiptLine(
+           "Total: ",
+           orderResponse.totalAmount.toFixed(2),
+         "receipt-total"
         );
+
+        // Clear the cart after a successful order
+        menuItems.forEach(function (item) {
+           const input = document.querySelector(`#${item.id}-quantity`);
+
+           if (input) {
+              input.value = 0;
+         }
+});
+
+updateOrderTotal();
     });
 }
 
 // <------------------------------- Reset Order Button ------------------------------------------>
 if (orderForm) {
-    orderForm.addEventListener("reset", function () { // Add an event listener to the reset button to hide the receipt and recalculate the order total
+    orderForm.addEventListener("reset", function (event) {
+
+      if (isSubmittingOrder) {
+          event.preventDefault();
+          return;
+        }
+
         console.log("Reset button clicked!");
 
         if (receiptContainer) {
@@ -603,3 +689,136 @@ if (downloadPdfBtn) {
         window.print();
     });
 }
+
+// <------------------------------- Load Products from MongoDB ------------------------------------------>
+function renderProducts(products, menuGrid) {
+
+    products.forEach(function (product) {
+
+        const section = document.createElement("section");
+
+        const image = document.createElement("img");
+        image.classList.add("menu-image");
+        image.src = product.imageUrl;
+        image.alt = product.name;
+
+        section.appendChild(image);
+
+        const name = document.createElement("h2");
+        name.textContent = product.name;
+
+        section.appendChild(name);
+
+        const price = document.createElement("p");
+        price.classList.add("menu-price");
+        price.textContent = `$${product.price.toFixed(2)}`;
+
+        section.appendChild(price);
+        
+        const subtotal = document.createElement("p");
+        subtotal.textContent = "subtotal: $";
+
+        const subtotalAmount = document.createElement("span");
+        subtotalAmount.id = `product-${product._id}-subtotal`;
+        subtotalAmount.textContent = "0.00";
+
+        subtotal.appendChild(subtotalAmount);
+        section.appendChild(subtotal);
+
+        const controls = document.createElement("div");
+        controls.classList.add("menu-quantity-controls");
+
+        const label = document.createElement("label");
+        label.textContent = "Quantity:";
+        label.htmlFor = `product-${product._id}-quantity`;
+
+        controls.appendChild(label);
+
+        const minusButton = document.createElement("button");
+        minusButton.type = "button";
+        minusButton.classList.add("menu-quantity-minus");
+        minusButton.textContent = "−";
+
+        controls.appendChild(minusButton);
+
+        const quantityInput = document.createElement("input");
+
+        quantityInput.type = "number";
+        quantityInput.id = `product-${product._id}-quantity`;
+        quantityInput.min = "0";
+        quantityInput.max = "20";
+        quantityInput.step = "1";
+        quantityInput.defaultValue = "0";
+        quantityInput.value = "0";
+        quantityInput.required = true;
+        quantityInput.readOnly = true;
+
+        controls.appendChild(quantityInput);
+
+        const plusButton = document.createElement("button");
+        plusButton.type = "button";
+        plusButton.classList.add("menu-quantity-plus");
+        plusButton.textContent = "+";
+
+        controls.appendChild(plusButton);
+
+        section.appendChild(controls);
+        menuGrid.appendChild(section);
+
+    });
+}
+
+// temporary function to load products from the backend and log them to the console
+async function loadProducts() {
+
+     const menuGrid = document.querySelector(".menu-grid");
+
+        if (!menuGrid) {
+          return;
+}
+
+menuGrid.textContent = "Loading menu...";
+
+    try {
+        const response = await fetch("/api/products");
+
+        if (!response.ok) {
+            throw new Error("Failed to retrieve products");
+        }
+
+        const products = await response.json();
+
+       
+        console.log("Products from MongoDB:", products);
+
+        // what this does is it takes the array of products retrieved from the backend and maps it to a new array of menu items with the required properties for the frontend. 
+        // It also converts the price from dollars to cents by multiplying by 100 and rounding to the nearest integer.
+        menuItems = products.map(function (product) {
+    return {
+        id: `product-${product._id}`,
+        productId: product._id,
+        name: product.name,
+        priceCents: Math.round(product.price * 100)
+    };
+});
+
+console.log("Converted menu items:", menuItems);
+
+// what this does is it clears the existing menu grid and renders the new products from MongoDB.
+//  It also initializes the menu controls for the new products.
+menuGrid.innerHTML = "";
+renderProducts(products, menuGrid);
+initializeMenuControls();
+
+    } catch (error) {
+    console.error("Error loading products:", error.message);
+
+    menuItems = [];
+    menuGrid.textContent = "Unable to load the menu. Please try again later.";
+
+    updateOrderTotal();
+}
+
+}
+
+loadProducts();
