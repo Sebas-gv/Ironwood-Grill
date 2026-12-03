@@ -5,7 +5,13 @@ import fs from 'fs';
 import { sendWelcomeEmail } from './services/emailService.js';
 import jwt from 'jsonwebtoken';
 import connectDB from './config/db.js';
-import { User } from './models.js';
+import {
+    User,
+    Product,
+    Order,
+    Inventory,
+    Transaction
+} from './models.js';
 
 // Connect to the database
 await connectDB();
@@ -49,6 +55,73 @@ function requireLogin(req, res, next) {
 function requireStaff(req, res, next) {
     if (!isStaff(req.user.role) || req.user.loginAs !== 'staff') return res.redirect('/');
     next();
+}
+
+// ==========================================
+// MANAGEMENT API AUTHORIZATION
+// ==========================================
+
+// Allow employees and admins to access staff APIs
+async function requireStaffAPI(req, res, next) {
+
+    const sessionUser = getUser(req);
+
+    // Check if the user is logged in
+    if (!sessionUser) {
+        return res.status(401).json({
+            message: 'Authentication required.'
+        });
+    }
+
+    // Check if the user logged in as staff
+    if (sessionUser.loginAs !== 'staff') {
+        return res.status(403).json({
+            message: 'Staff access required.'
+        });
+    }
+
+    try {
+
+        // Retrieve the current role from MongoDB
+        const user = await User.findOne({
+            username: sessionUser.username
+        }).select('_id username role');
+
+        if (!user || !isStaff(user.role)) {
+            return res.status(403).json({
+                message: 'Staff access denied.'
+            });
+        }
+
+        req.user = user;
+
+        next();
+
+    } catch (error) {
+
+        console.error('Staff authorization error:', error);
+
+        res.status(500).json({
+            message: 'Unable to verify staff permissions.'
+        });
+
+    }
+}
+
+
+// Allow only admins to access restricted APIs
+function requireAdminAPI(req, res, next) {
+
+    if (!req.user || req.user.role !== 'admin') {
+
+        return res.status(403).json({
+            message: 'Administrator access required.'
+        });
+
+    }
+
+    next();
+
 }
 
 // ---------- PAGES ----------
@@ -136,6 +209,249 @@ app.post('/logout', (req, res) => {
     // Delete the cookie
     res.setHeader('Set-Cookie', 'token=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
     res.json({ message: 'Logged out' });
+});
+
+// ==========================================
+// MANAGEMENT DASHBOARD API ENDPOINTS
+// ==========================================
+
+
+// ---------- MENU INVENTORY ----------
+
+// GET all menu items
+// Access: Admin and Employee
+
+app.get('/api/products', requireStaffAPI, async (req, res) => {
+
+    try {
+
+        const products = await Product.find()
+            .sort({ name: 1 });
+
+        res.status(200).json(products);
+
+    } catch (error) {
+
+        console.error('Error retrieving products:', error);
+
+        res.status(500).json({
+            message: 'Unable to retrieve menu items.'
+        });
+
+    }
+
+});
+// POST - Create a new menu item
+// Access: Admin only
+
+app.post('/api/products',
+    requireStaffAPI,
+    requireAdminAPI,
+    async (req, res) => {
+
+    try {
+
+        const {
+            name,
+            description,
+            price,
+            category,
+            imageUrl,
+            available = true
+        } = req.body;
+
+        // Validate required text fields
+        if (![name, description, category, imageUrl]
+            .every(value =>
+                typeof value === 'string' &&
+                value.trim() !== ''
+            )) {
+
+            return res.status(400).json({
+                message: 'All product fields are required.'
+            });
+        }
+
+        // Validate price
+        if (
+            typeof price !== 'number' ||
+            !Number.isFinite(price) ||
+            price < 0
+        ) {
+            return res.status(400).json({
+                message: 'Price must be a non-negative number.'
+            });
+        }
+
+        // Validate availability
+        if (typeof available !== 'boolean') {
+            return res.status(400).json({
+                message: 'Availability must be true or false.'
+            });
+        }
+
+        // Create product in MongoDB
+        const product = await Product.create({
+            name: name.trim(),
+            description: description.trim(),
+            price,
+            category: category.trim(),
+            imageUrl: imageUrl.trim(),
+            available
+        });
+
+        res.status(201).json({
+            message: 'Menu item created successfully.',
+            product
+        });
+
+    } catch (error) {
+
+        console.error('Error creating product:', error);
+
+        res.status(500).json({
+            message: 'Unable to create menu item.'
+        });
+
+    }
+
+});
+// PATCH - Update an existing menu item
+// Access: Admin only
+
+app.patch('/api/products/:id',
+    requireStaffAPI,
+    requireAdminAPI,
+    async (req, res) => {
+
+    try {
+
+        const { id } = req.params;
+
+        const allowedFields = [
+            'name',
+            'description',
+            'price',
+            'category',
+            'imageUrl',
+            'available'
+        ];
+
+        const updates = {};
+
+        // Accept only permitted product fields
+        for (const field of allowedFields) {
+
+            if (Object.hasOwn(req.body, field)) {
+
+                updates[field] = req.body[field];
+
+            }
+
+        }
+
+        if (Object.keys(updates).length === 0) {
+
+            return res.status(400).json({
+                message: 'No valid fields provided.'
+            });
+
+        }
+
+        // Validate text fields
+        for (const field of [
+            'name',
+            'description',
+            'category',
+            'imageUrl'
+        ]) {
+
+            if (Object.hasOwn(updates, field)) {
+
+                if (
+                    typeof updates[field] !== 'string' ||
+                    updates[field].trim() === ''
+                ) {
+                    return res.status(400).json({
+                        message: `${field} must not be empty.`
+                    });
+                }
+
+                updates[field] = updates[field].trim();
+
+            }
+
+        }
+
+        // Validate price if provided
+        if (Object.hasOwn(updates, 'price')) {
+
+            if (
+                typeof updates.price !== 'number' ||
+                !Number.isFinite(updates.price) ||
+                updates.price < 0
+            ) {
+                return res.status(400).json({
+                    message: 'Invalid product price.'
+                });
+            }
+
+        }
+
+        // Validate availability if provided
+        if (
+            Object.hasOwn(updates, 'available') &&
+            typeof updates.available !== 'boolean'
+        ) {
+            return res.status(400).json({
+                message: 'Availability must be true or false.'
+            });
+        }
+
+        // Update the product
+        const product = await Product.findByIdAndUpdate(
+            id,
+            { $set: updates },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!product) {
+
+            return res.status(404).json({
+                message: 'Menu item not found.'
+            });
+
+        }
+
+        res.status(200).json({
+            message: 'Menu item updated successfully.',
+            product
+        });
+
+    } catch (error) {
+
+        console.error('Error updating product:', error);
+
+        if (
+            error.name === 'CastError' ||
+            error.name === 'ValidationError'
+        ) {
+
+            return res.status(400).json({
+                message: 'Invalid product information.'
+            });
+
+        }
+
+        res.status(500).json({
+            message: 'Unable to update menu item.'
+        });
+
+    }
+
 });
 
 app.listen(PORT, () => {

@@ -543,14 +543,14 @@ footer a {
     height: 32px;
     cursor: pointer;
 }
-
-
 /* ==========================================
-   LOGIN PAGE
+   1. LOGIN AND REGISTRATION PAGES
    ========================================== */
 
-/* Centers the login card on the screen */
-.login-page {
+/* Center the authentication pages */
+
+.login-page,
+.register-page {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -558,13 +558,17 @@ footer a {
     min-height: 100vh;
     padding: 20px;
     box-sizing: border-box;
+    background-color: var(--primary-color);
+    color: var(--text-color);
 }
 
-/* Login card */
-.login-page .card {
+/* Authentication cards */
+
+.login-page .card,
+.register-page .card {
     flex: none;
     width: 100%;
-    max-width: 420px;
+    max-width: 450px;
     background-color: var(--secondary-color);
     border: 1px solid var(--accent-color);
     border-radius: 12px;
@@ -573,77 +577,101 @@ footer a {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* Login card header */
-.login-page .card-header {
+/* Card headers */
+
+.login-page .card-header,
+.register-page .card-header {
     text-align: center;
     margin-bottom: 30px;
 }
 
-.login-page .card-header h1 {
+.login-page .card-header h1,
+.register-page h1 {
     color: var(--accent-color);
     font-size: 30px;
     margin: 0 0 10px;
 }
 
-.login-page .card-header p {
+.login-page .card-header p,
+.register-page .card-header p {
     color: var(--text-color);
     font-size: 14px;
     margin: 0;
 }
 
-/* Login form */
-.login-page #loginForm {
+/* Authentication forms */
+
+.login-page #loginForm,
+.register-page form {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
 /* Form groups */
-.login-page .form-group {
+
+.login-page .form-group,
+.register-page .form-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.login-page .form-group label {
+/* Form labels */
+
+.login-page label,
+.register-page label {
     color: var(--text-color);
     font-size: 14px;
 }
 
 /* Input fields */
-.login-page .form-group input {
+
+.login-page .form-group input,
+.register-page input {
     width: 100%;
     padding: 12px;
     box-sizing: border-box;
     background-color: var(--primary-color);
     color: var(--text-color);
-    border: 1px solid #555555;
+    border: 1px solid var(--accent-color);
     border-radius: 6px;
     font-size: 14px;
 }
 
-.login-page .form-group input:focus {
-    outline: none;
-    border-color: var(--accent-color);
+/* Input focus */
+
+.login-page input:focus,
+.register-page input:focus {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
 }
 
-.login-page .form-group input::placeholder {
-    color: #999999;
+/* Input placeholders */
+
+.login-page input::placeholder,
+.register-page input::placeholder {
+    color: var(--text-color);
+    opacity: 0.5;
 }
 
 /* Login button container */
+
 .login-page .button-group {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
-/* Customer login button */
-.login-page .button-group button {
+/* Authentication buttons */
+
+.login-page .button-group button,
+.login-page .button-group button.secondary,
+.register-page button {
     width: 100%;
     padding: 13px;
-    background-color: var(--accent-color);
-    color: var(--primary-color);
+    background-color: transparent;
+    color: var(--accent-color);
     border: 1px solid var(--accent-color);
     border-radius: 6px;
     font-size: 15px;
@@ -653,71 +681,98 @@ footer a {
                 color 0.3s ease;
 }
 
-.login-page .button-group button:hover {
-    background-color: var(--primary-color);
-    color: var(--accent-color);
-}
+/* Authentication button hover */
 
-/* Staff login button */
-.login-page .button-group button.secondary {
-    background-color: transparent;
-    color: var(--accent-color);
-}
-
-.login-page .button-group button.secondary:hover {
+.login-page .button-group button:hover,
+.login-page .button-group button.secondary:hover,
+.register-page button:hover {
     background-color: var(--accent-color);
     color: var(--primary-color);
 }
 
-/* Login messages */
-.login-page .message {
+/* Password requirements */
+
+.register-page ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    color: var(--text-color);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Authentication messages */
+
+.login-page .message,
+.register-page .message {
     text-align: center;
+    color: var(--text-color);
     font-size: 14px;
     margin: 0;
 }
 
-.login-page .message:empty {
+.login-page .message:empty,
+.register-page .message:empty {
     display: none;
 }
 
-.login-page .message.error {
+/* Error messages */
+
+.login-page .message.error,
+.register-page .message.error {
     color: #FF6B6B;
 }
 
-.login-page .message.success {
-    color: #4CAF50;
+/* Success messages */
+
+.login-page .message.success,
+.register-page .message.success {
+    color: #81C784;
 }
 
-/* Create account link */
-.login-page .footer-link {
+/* Authentication footer links */
+
+.login-page .footer-link,
+.register-page .footer-link {
     text-align: center;
+    color: var(--text-color);
     font-size: 14px;
     margin-top: 25px;
     padding-top: 20px;
-    border-top: 1px solid #444444;
+    border-top: 1px solid var(--accent-color);
 }
 
-.login-page .footer-link a {
+.login-page .footer-link a,
+.register-page a {
     color: var(--accent-color);
     text-decoration: none;
     font-weight: bold;
 }
 
-.login-page .footer-link a:hover {
+.login-page .footer-link a:hover,
+.register-page a:hover {
     text-decoration: underline;
 }
 
 
 /* ==========================================
-   MANAGEMENT DASHBOARD PAGE
+   2. MANAGEMENT DASHBOARD LAYOUT
    ========================================== */
 
 .dashboard-page {
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    min-height: 100vh;
     padding: 15px;
     box-sizing: border-box;
 }
 
+.dashboard-page * {
+    box-sizing: border-box;
+}
+
 /* Management header */
+
 .dashboard-page .management-header {
     display: flex;
     justify-content: space-between;
@@ -731,11 +786,13 @@ footer a {
 }
 
 .dashboard-page .management-header h1 {
+    color: var(--accent-color);
     font-size: 30px;
     margin: 0;
 }
 
 /* Logged-in user information */
+
 .dashboard-page .user-info {
     display: flex;
     align-items: center;
@@ -754,11 +811,12 @@ footer a {
     color: var(--accent-color);
     font-size: 14px;
     letter-spacing: normal;
-    font-weight: normal;
+    font-weight: bold;
     margin: 0;
 }
 
 /* Logout button */
+
 .dashboard-page #logoutButton {
     background-color: transparent;
     color: var(--accent-color);
@@ -778,26 +836,31 @@ footer a {
 }
 
 /* Main dashboard layout */
+
 .dashboard-page .management-layout {
     display: flex;
     flex: 1;
     gap: 15px;
+    min-width: 0;
 }
 
 /* Sidebar */
+
 .dashboard-page .sidebar {
     width: 220px;
     flex-shrink: 0;
 }
 
-/* Navigation container */
+/* Sidebar navigation */
+
 .dashboard-page .navigation {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
-/* Sidebar navigation buttons */
+/* Navigation buttons */
+
 .dashboard-page .nav-button {
     width: 100%;
     min-height: 90px;
@@ -814,18 +877,15 @@ footer a {
                 color 0.3s ease;
 }
 
-/* Navigation button hover effect */
-.dashboard-page .nav-button:hover {
-    background-color: #333333;
-}
+/* Navigation hover */
 
-/* Currently selected navigation button */
-.dashboard-page .nav-button.active {
+.dashboard-page .nav-button:hover {
     background-color: var(--accent-color);
     color: var(--primary-color);
 }
 
-/* Main content area */
+/* Main management content */
+
 .dashboard-page .management-content {
     flex: 1;
     min-width: 0;
@@ -834,60 +894,848 @@ footer a {
     border: 1px solid var(--accent-color);
     border-radius: 12px;
     padding: 25px;
-    box-sizing: border-box;
 }
 
+
+/* ==========================================
+   3. SPA NAVIGATION AND ROLE VISIBILITY
+   ========================================== */
+
 /* Hide all SPA views by default */
+
 .dashboard-page .view {
     display: none;
 }
 
-/* Display only the selected SPA view */
+/* Display only the selected view */
+
 .dashboard-page .view.active {
     display: block;
 }
 
+/* Highlight the selected navigation button */
+
+.dashboard-page .nav-button.active {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+    border-color: var(--accent-color);
+}
+
+/* Hide restricted elements until JavaScript
+   determines the logged-in user's role */
+
+.dashboard-page [hidden] {
+    display: none !important;
+}
+
+/* Shared view headers */
+
+.dashboard-page .view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--accent-color);
+}
+
+.dashboard-page .view-header h2 {
+    color: var(--accent-color);
+    font-size: 26px;
+    margin: 0;
+}
+
+/* Shared section titles */
+
+.dashboard-page .section-title {
+    color: var(--accent-color);
+    font-size: 20px;
+    margin: 30px 0 15px;
+}
+
 
 /* ==========================================
-   DASHBOARD VIEW
+   4. SHARED DASHBOARD COMPONENTS
    ========================================== */
 
-/* Dashboard view styling goes here */
+/* Shared management tables */
+
+.dashboard-page .table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--accent-color);
+    border-radius: 10px;
+}
+
+.dashboard-page .management-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    text-align: left;
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+}
+
+/* Table headers */
+
+.dashboard-page .management-table thead {
+    background-color: var(--primary-color);
+    color: var(--accent-color);
+}
+
+.dashboard-page .management-table th {
+    padding: 16px;
+    font-size: 14px;
+    font-weight: bold;
+    border-bottom: 1px solid var(--accent-color);
+}
+
+/* Table cells */
+
+.dashboard-page .management-table td {
+    padding: 16px;
+    font-size: 14px;
+    color: var(--text-color);
+    border-bottom: 1px solid rgba(198, 161, 91, 0.2);
+    vertical-align: middle;
+}
+
+/* Alternating table rows */
+
+.dashboard-page .management-table tbody tr:nth-child(even) {
+    background-color: var(--primary-color);
+}
+
+/* Table row hover */
+
+.dashboard-page .management-table tbody tr:hover {
+    background-color: rgba(198, 161, 91, 0.1);
+}
+
+.dashboard-page .management-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Empty table message */
+
+.dashboard-page .management-table td[colspan] {
+    text-align: center;
+    color: var(--text-color);
+    opacity: 0.7;
+    padding: 30px;
+}
+
+/* Primary dashboard buttons */
+
+.dashboard-page .gold-button {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease,
+                color 0.3s ease;
+}
+
+.dashboard-page .gold-button:hover {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+}
+
+/* Edit, update and restock buttons */
+
+.dashboard-page .action-button {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    margin: 3px;
+    transition: background-color 0.3s ease,
+                color 0.3s ease;
+}
+
+.dashboard-page .action-button:hover {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+}
+
+/* Delete buttons */
+
+.dashboard-page .delete-button {
+    background-color: transparent;
+    color: #FF6B6B;
+    border: 1px solid #FF6B6B;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    margin: 3px;
+    transition: background-color 0.3s ease,
+                color 0.3s ease;
+}
+
+.dashboard-page .delete-button:hover {
+    background-color: #FF6B6B;
+    color: var(--primary-color);
+}
+
+/* Disabled buttons */
+
+.dashboard-page button:disabled,
+.login-page button:disabled,
+.register-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Keyboard accessibility */
+
+.dashboard-page button:focus-visible,
+.login-page button:focus-visible,
+.register-page button:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+/* Shared dropdown fields */
+
+.dashboard-page select {
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.dashboard-page select:focus {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.dashboard-page select option {
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+}
+
+/* Shared status labels */
+
+.dashboard-page .status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
 
 
 /* ==========================================
-   ORDER MANAGEMENT VIEW
+   5. DASHBOARD OVERVIEW
    ========================================== */
 
-/* Order management view styling goes here */
+/* Statistics card layout */
+
+.dashboard-page .stats-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(170px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+/* Individual statistics cards */
+
+.dashboard-page .stat-card {
+    background-color: var(--primary-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 10px;
+    padding: 25px 15px;
+    text-align: center;
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+/* Statistics card hover */
+
+.dashboard-page .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Statistics card heading */
+
+.dashboard-page .stat-card h3 {
+    color: var(--text-color);
+    font-size: 15px;
+    font-weight: normal;
+    margin: 0 0 15px;
+    opacity: 0.8;
+}
+
+/* Statistics card value */
+
+.dashboard-page .stat-value {
+    color: var(--accent-color);
+    font-size: 32px;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Dashboard statistics */
+
+.dashboard-page #dashboardTotalOrders,
+.dashboard-page #dashboardTodaySales,
+.dashboard-page #dashboardMenuItems,
+.dashboard-page #dashboardLowStock {
+    color: var(--accent-color);
+}
 
 
 /* ==========================================
-   MENU INVENTORY VIEW
+   6. ORDER MANAGEMENT VIEW
    ========================================== */
 
-/* Menu inventory view styling goes here */
+/* Order toolbar */
+
+.dashboard-page .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+/* Order status filters */
+
+.dashboard-page .order-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Filter buttons */
+
+.dashboard-page .filter-button {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.3s ease,
+                color 0.3s ease;
+}
+
+/* Selected filter button */
+
+.dashboard-page .filter-button:hover,
+.dashboard-page .filter-button.active {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+}
+
+/* Order search input */
+
+.dashboard-page .search-input {
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 12px;
+    width: 280px;
+    max-width: 100%;
+    font-size: 14px;
+}
+
+.dashboard-page .search-input:focus {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.dashboard-page .search-input::placeholder {
+    color: var(--text-color);
+    opacity: 0.5;
+}
+
+/* Pending order status */
+
+.dashboard-page .status-pending {
+    background-color: var(--primary-color);
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+}
+
+/* Preparing order status */
+
+.dashboard-page .status-preparing {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+    border: 1px solid var(--accent-color);
+}
+
+/* Ready order status */
+
+.dashboard-page .status-ready {
+    background-color: rgba(129, 199, 132, 0.12);
+    color: #81C784;
+    border: 1px solid #81C784;
+}
+
+/* Completed order status */
+
+.dashboard-page .status-completed {
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+    border: 1px solid var(--text-color);
+}
 
 
 /* ==========================================
-   INVENTORY MANAGEMENT VIEW
+   7. MENU INVENTORY VIEW
    ========================================== */
 
-/* Inventory management view styling goes here */
+/* Add menu item button */
+
+.dashboard-page #addMenuItemButton {
+    font-weight: bold;
+}
+
+/* Menu item price */
+
+.dashboard-page #menu .management-table td:nth-child(4) {
+    color: var(--accent-color);
+    font-weight: bold;
+}
+
+/* Available menu item */
+
+.dashboard-page .status-active {
+    background-color: rgba(129, 199, 132, 0.12);
+    color: #81C784;
+    border: 1px solid #81C784;
+}
+
+/* Unavailable menu item */
+
+.dashboard-page .status-inactive {
+    background-color: rgba(255, 107, 107, 0.12);
+    color: #FF6B6B;
+    border: 1px solid #FF6B6B;
+}
+
+/* Menu item images, if added to the table */
+
+.dashboard-page .menu-item-image {
+    width: 65px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--accent-color);
+}
 
 
 /* ==========================================
-   SALES REPORTING VIEW
+   8. INVENTORY MANAGEMENT VIEW
    ========================================== */
 
-/* Sales reporting view styling goes here */
+/* Inventory statistics */
+
+.dashboard-page #inventoryTotalItems {
+    color: var(--accent-color);
+}
+
+.dashboard-page #inventoryLowStock {
+    color: var(--accent-color);
+}
+
+.dashboard-page #inventoryOutOfStock {
+    color: #FF6B6B;
+}
+
+/* In stock status */
+
+.dashboard-page .status-in-stock {
+    background-color: rgba(129, 199, 132, 0.12);
+    color: #81C784;
+    border: 1px solid #81C784;
+}
+
+/* Low stock status */
+
+.dashboard-page .status-low-stock {
+    background-color: rgba(198, 161, 91, 0.12);
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+}
+
+/* Out of stock status */
+
+.dashboard-page .status-out-of-stock {
+    background-color: rgba(255, 107, 107, 0.12);
+    color: #FF6B6B;
+    border: 1px solid #FF6B6B;
+}
+
+/* Inventory quantity input */
+
+.dashboard-page .stock-input {
+    width: 90px;
+    max-width: 100%;
+    padding: 8px;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.dashboard-page .stock-input:focus {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* Restock button */
+
+.dashboard-page .restock-button {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.3s ease,
+                color 0.3s ease;
+}
+
+.dashboard-page .restock-button:hover {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+}
 
 
 /* ==========================================
-   RESPONSIVE DESIGN - LOGIN AND DASHBOARD
+   9. SALES REPORTING VIEW
+   ========================================== */
+
+/* Sales controls */
+
+.dashboard-page .sales-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dashboard-page .sales-controls label {
+    color: var(--text-color);
+    font-size: 14px;
+}
+
+/* Date range dropdown */
+
+.dashboard-page #salesDateRange {
+    min-width: 130px;
+}
+
+/* Sales statistics */
+
+.dashboard-page #salesTotalRevenue,
+.dashboard-page #salesTotalOrders,
+.dashboard-page #salesAverageOrder {
+    color: var(--accent-color);
+}
+
+/* Print sales button */
+
+.dashboard-page #printSalesButton {
+    font-weight: bold;
+}
+
+/* Transaction amount */
+
+.dashboard-page .transaction-amount {
+    color: var(--accent-color);
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   10. STAFF MANAGEMENT VIEW
+   ========================================== */
+
+/* Shared role labels */
+
+.dashboard-page .role-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Admin role */
+
+.dashboard-page .role-admin {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+    border: 1px solid var(--accent-color);
+}
+
+/* Employee role */
+
+.dashboard-page .role-employee {
+    background-color: var(--secondary-color);
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+}
+
+/* Staff role dropdown */
+
+.dashboard-page .role-select {
+    min-width: 110px;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 8px 12px;
+}
+
+/* Staff email */
+
+.dashboard-page .staff-email {
+    color: var(--text-color);
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   11. SHARED DASHBOARD FORM STYLING
+   ========================================== */
+
+/* Form groups */
+
+.dashboard-page .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+/* Form labels */
+
+.dashboard-page .form-group label {
+    color: var(--text-color);
+    font-size: 14px;
+}
+
+/* Form input fields */
+
+.dashboard-page .form-group input,
+.dashboard-page .form-group textarea,
+.dashboard-page .form-group select {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* Form input focus */
+
+.dashboard-page .form-group input:focus,
+.dashboard-page .form-group textarea:focus,
+.dashboard-page .form-group select:focus {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* Textarea */
+
+.dashboard-page .form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+
+/* ==========================================
+   12. DASHBOARD MODALS
+   ========================================== */
+
+/* Modal overlay */
+
+.dashboard-page .modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.75);
+    padding: 20px;
+    z-index: 1000;
+}
+
+/* Modal content */
+
+.dashboard-page .modal-content {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Modal heading */
+
+.dashboard-page .modal-content h2 {
+    color: var(--accent-color);
+    margin: 0 0 20px;
+}
+
+/* Modal action buttons */
+
+.dashboard-page .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Close and cancel buttons */
+
+.dashboard-page .close-button {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.dashboard-page .close-button:hover {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+}
+
+
+/* ==========================================
+   13. DASHBOARD MESSAGES
+   ========================================== */
+
+.dashboard-page #dashboardMessage,
+.dashboard-page #ordersMessage,
+.dashboard-page #menuMessage,
+.dashboard-page #inventoryMessage,
+.dashboard-page #salesMessage,
+.dashboard-page #staffMessage {
+    color: var(--text-color);
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+/* Hide empty messages */
+
+.dashboard-page .message:empty,
+.dashboard-page #dashboardMessage:empty,
+.dashboard-page #ordersMessage:empty,
+.dashboard-page #menuMessage:empty,
+.dashboard-page #inventoryMessage:empty,
+.dashboard-page #salesMessage:empty,
+.dashboard-page #staffMessage:empty {
+    display: none;
+}
+
+/* Error messages */
+
+.dashboard-page .message.error,
+.dashboard-page p.error {
+    color: #FF6B6B;
+}
+
+/* Success messages */
+
+.dashboard-page .message.success,
+.dashboard-page p.success {
+    color: #81C784;
+}
+
+/* Error and success states for message IDs */
+
+.dashboard-page :is(
+    #dashboardMessage,
+    #ordersMessage,
+    #menuMessage,
+    #inventoryMessage,
+    #salesMessage,
+    #staffMessage
+).error {
+    color: #FF6B6B;
+}
+
+.dashboard-page :is(
+    #dashboardMessage,
+    #ordersMessage,
+    #menuMessage,
+    #inventoryMessage,
+    #salesMessage,
+    #staffMessage
+).success {
+    color: #81C784;
+}
+
+
+/* ==========================================
+   14. RESPONSIVE DESIGN - TABLETS
+   ========================================== */
+
+@media (max-width: 1024px) {
+
+    .dashboard-page .sidebar {
+        width: 180px;
+    }
+
+    .dashboard-page .nav-button {
+        font-size: 15px;
+    }
+
+    .dashboard-page .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-page .management-content {
+        padding: 20px;
+    }
+
+}
+
+
+/* ==========================================
+   15. RESPONSIVE DESIGN - SMALL TABLETS
    ========================================== */
 
 @media (max-width: 768px) {
+
+    /* Stack the sidebar and main content */
 
     .dashboard-page .management-layout {
         flex-direction: column;
@@ -897,9 +1745,12 @@ footer a {
         width: 100%;
     }
 
+    /* Management header */
+
     .dashboard-page .management-header {
         flex-wrap: wrap;
         gap: 15px;
+        padding: 15px;
     }
 
     .dashboard-page .management-header h1 {
@@ -910,9 +1761,11 @@ footer a {
         flex-wrap: wrap;
     }
 
+    /* Navigation grid */
+
     .dashboard-page .navigation {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .dashboard-page .nav-button {
@@ -920,23 +1773,212 @@ footer a {
         font-size: 14px;
     }
 
+    /* Main content */
+
     .dashboard-page .management-content {
         min-height: 60vh;
         padding: 15px;
     }
+
+    .dashboard-page .view-header h2 {
+        font-size: 22px;
+    }
+
+    /* Order toolbar */
+
+    .dashboard-page .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .dashboard-page .search-input {
+        width: 100%;
+    }
+
+    /* Tables */
+
+    .dashboard-page .management-table th,
+    .dashboard-page .management-table td {
+        padding: 12px;
+    }
+
 }
+
+
+/* ==========================================
+   16. RESPONSIVE DESIGN - MOBILE PHONES
+   ========================================== */
 
 @media (max-width: 480px) {
 
-    .login-page .card {
+    /* Login and registration */
+
+    .login-page .card,
+    .register-page .card {
         padding: 25px;
     }
 
-    .login-page .card-header h1 {
+    .login-page .card-header h1,
+    .register-page h1 {
         font-size: 26px;
     }
+
+    /* Dashboard page */
+
+    .dashboard-page {
+        padding: 10px;
+    }
+
+    /* Navigation */
 
     .dashboard-page .navigation {
         grid-template-columns: 1fr;
     }
+
+    .dashboard-page .nav-button {
+        min-height: 55px;
+        padding: 12px;
+    }
+
+    /* Statistics */
+
+    .dashboard-page .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .dashboard-page .stat-value {
+        font-size: 28px;
+    }
+
+    /* View headings */
+
+    .dashboard-page .view-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* Sales controls */
+
+    .dashboard-page .sales-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* Modal content */
+
+    .dashboard-page .modal-content {
+        padding: 20px;
+    }
+
+    .dashboard-page .modal-actions {
+        flex-direction: column;
+    }
+
+    /* Full-width primary buttons */
+
+    .dashboard-page .gold-button {
+        width: 100%;
+    }
+
+}
+
+
+/* ==========================================
+   17. PRINT SALES REPORT AS PDF
+   ========================================== */
+
+@media print {
+
+    /* White background for printed reports */
+
+    body.dashboard-page {
+        display: block !important;
+        visibility: visible !important;
+        background-color: white !important;
+        color: black !important;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Hide navigation and controls */
+
+    .dashboard-page .management-header,
+    .dashboard-page .sidebar,
+    .dashboard-page .sales-controls,
+    .dashboard-page .modal {
+        display: none !important;
+    }
+
+    /* Remove dashboard layout borders */
+
+    .dashboard-page .management-layout,
+    .dashboard-page .management-content {
+        display: block !important;
+        visibility: visible !important;
+        background-color: white !important;
+        color: black !important;
+        border: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Hide all other views */
+
+    .dashboard-page .view {
+        display: none !important;
+    }
+
+    /* Print only the active, visible sales view */
+
+    .dashboard-page #sales.active:not([hidden]) {
+        display: block !important;
+        visibility: visible !important;
+        background-color: white !important;
+        color: black !important;
+    }
+
+    .dashboard-page #sales.active:not([hidden]) * {
+        visibility: visible !important;
+        color: black !important;
+        background-color: white !important;
+    }
+
+    /* Hide print button and dropdown */
+
+    .dashboard-page #sales .sales-controls,
+    .dashboard-page #sales button,
+    .dashboard-page #sales select {
+        display: none !important;
+    }
+
+    /* Printed statistics cards */
+
+    .dashboard-page #sales .stat-card {
+        border: 1px solid black;
+        box-shadow: none;
+        break-inside: avoid;
+    }
+
+    /* Printed table */
+
+    .dashboard-page #sales .management-table {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .dashboard-page #sales .table-container {
+        overflow: visible;
+        border: 1px solid black;
+    }
+
+    .dashboard-page #sales .management-table th,
+    .dashboard-page #sales .management-table td {
+        border-bottom: 1px solid black;
+    }
+
+    .dashboard-page #sales .management-table tr {
+        break-inside: avoid;
+    }
+
 }

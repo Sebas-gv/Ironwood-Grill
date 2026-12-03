@@ -3,94 +3,459 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
     <title>Staff Dashboard | Ironwood Grill</title>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="stylesheet" href="/frontend/public/style.css">
+    <link rel="stylesheet" href="/style.css">
 
     <script src="/auth.js" defer></script>
-    <script src="/frontend/dashboard.js" defer></script>
-    
+    <script src="/dashboard.js" defer></script>
 </head>
 
 <body class="dashboard-page">
 
-    <!-- Header -->
+    <!-- MANAGEMENT HEADER -->
     <header class="management-header">
 
-        <h1>Management's View</h1>
+        <h1 id="dashboardHeading">Staff Dashboard</h1>
 
         <div class="user-info">
             <p id="welcome"></p>
             <p id="loginAs"></p>
-            <a href="/frontend/views/login.html">
-            <button type="button" id="logoutButton"  >
+
+            <button type="button" id="logoutButton">
                 Log out
             </button>
-            </a>
         </div>
 
     </header>
 
     <div class="management-layout">
 
-        <!-- Sidebar Navigation -->
+        <!-- SIDEBAR NAVIGATION -->
         <aside class="sidebar">
 
             <nav class="navigation">
 
-                <button type="button" class="nav-button active"
+                <button type="button"
+                    class="nav-button active"
                     data-view="dashboard">
                     Dashboard
                 </button>
 
-                <button type="button" class="nav-button"
+                <button type="button"
+                    class="nav-button"
                     data-view="orders">
                     Order Management
                 </button>
 
-                <button type="button" class="nav-button"
+                <button type="button"
+                    class="nav-button"
                     data-view="menu">
                     Menu Inventory
                 </button>
 
-                <button type="button" class="nav-button"
+                <button type="button"
+                    class="nav-button"
                     data-view="inventory">
                     Inventory Management
                 </button>
 
-                <button type="button" class="nav-button"
-                    data-view="sales">
+                <button type="button"
+                    class="nav-button"
+                    data-view="sales" data-admin-only hidden>
                     Sales
+                </button>
+
+                <button type="button"
+                    class="nav-button"
+                    data-view="staff" data-admin-only hidden>
+                    Staff Management
                 </button>
 
             </nav>
 
         </aside>
 
-        <!-- Main Content Area -->
+        <!-- MAIN CONTENT -->
         <main class="management-content">
 
+            <!-- ==============================
+                 DASHBOARD OVERVIEW
+            =============================== -->
+
             <section id="dashboard" class="view active">
-                <!-- Dashboard View -->
+
+                <div class="view-header">
+                    <h2>Dashboard Overview</h2>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <h3>Total Orders</h3>
+                        <p id="dashboardTotalOrders"
+                            class="stat-value">0</p>
+                    </div>
+
+                    <div class="stat-card" data-admin-only hidden>
+                        <h3>Today's Sales</h3>
+                        <p id="dashboardTodaySales"
+                            class="stat-value">$0.00</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Menu Items</h3>
+                        <p id="dashboardMenuItems"
+                            class="stat-value">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Low Stock</h3>
+                        <p id="dashboardLowStock"
+                            class="stat-value">0</p>
+                    </div>
+
+                </div>
+
+                <p id="dashboardMessage"></p>
+
             </section>
+
+
+            <!-- ==============================
+                 ORDER MANAGEMENT
+            =============================== -->
 
             <section id="orders" class="view">
-                <!-- Order Management View -->
+
+                <div class="view-header">
+                    <h2>Order Management</h2>
+                </div>
+
+                <div class="toolbar">
+
+                    <div class="order-filters">
+
+                        <button type="button"
+                            class="filter-button active"
+                            data-status="All">
+                            All Orders
+                        </button>
+
+                        <button type="button"
+                            class="filter-button"
+                            data-status="Pending">
+                            Pending
+                        </button>
+
+                        <button type="button"
+                            class="filter-button"
+                            data-status="Preparing">
+                            Preparing
+                        </button>
+
+                        <button type="button"
+                            class="filter-button"
+                            data-status="Ready">
+                            Ready
+                        </button>
+
+                        <button type="button"
+                            class="filter-button"
+                            data-status="Completed">
+                            Completed
+                        </button>
+
+                    </div>
+
+                    <input type="search"
+                        id="orderSearch"
+                        class="search-input"
+                        aria-label="Search orders"
+                        placeholder="Search by Order ID or Customer">
+
+                </div>
+
+                <div class="table-container">
+
+                    <table class="management-table">
+
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ordersTableBody">
+                            <tr>
+                                <td colspan="5">
+                                    No orders to display.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="ordersMessage"></p>
+
             </section>
+
+
+            <!-- ==============================
+                 MENU INVENTORY
+            =============================== -->
 
             <section id="menu" class="view">
-                <!-- Menu Inventory View -->
+
+                <div class="view-header">
+
+                    <h2>Menu Inventory</h2>
+
+                    <button type="button"
+                        id="addMenuItemButton" data-admin-only hidden
+                        class="gold-button">
+                        + Add Item
+                    </button>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table class="management-table">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Active</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="menuTableBody">
+                            <tr>
+                                <td colspan="6">
+                                    No menu items to display.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="menuMessage"></p>
+
             </section>
+
+
+            <!-- ==============================
+                 INVENTORY MANAGEMENT
+            =============================== -->
 
             <section id="inventory" class="view">
-                <!-- Inventory Management View -->
+
+                <div class="view-header">
+
+                    <h2>Inventory Management</h2>
+
+                    <button type="button"
+                        id="addInventoryButton" data-admin-only hidden
+                        class="gold-button">
+                        + Add Inventory
+                    </button>
+
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <h3>Total Items</h3>
+                        <p id="inventoryTotalItems"
+                            class="stat-value">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Low Stock Alerts</h3>
+                        <p id="inventoryLowStock"
+                            class="stat-value">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Out of Stock</h3>
+                        <p id="inventoryOutOfStock"
+                            class="stat-value">0</p>
+                    </div>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table class="management-table">
+
+                        <thead>
+                            <tr>
+                                <th>Inventory</th>
+                                <th>Current</th>
+                                <th>Threshold</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="inventoryTableBody">
+                            <tr>
+                                <td colspan="5">
+                                    No inventory to display.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="inventoryMessage"></p>
+
             </section>
 
-            <section id="sales" class="view">
-                <!-- Sales Reporting View -->
+
+            <!-- ==============================
+                 SALES REPORTING
+            =============================== -->
+
+            <section id="sales" class="view" data-admin-only hidden>
+
+                <div class="view-header">
+
+                    <h2>Sales Reporting</h2>
+
+                    <div class="sales-controls">
+
+                        <label for="salesDateRange">
+                            Date Range:
+                        </label>
+
+                        <select id="salesDateRange">
+
+                            <option value="today">
+                                Today
+                            </option>
+
+                            <option value="week">
+                                Last 7 Days
+                            </option>
+
+                            <option value="month">
+                                Last 30 Days
+                            </option>
+
+                            <option value="all">
+                                All Time
+                            </option>
+
+                        </select>
+
+                        <button type="button"
+                            id="printSalesButton"
+                            class="gold-button">
+                            Print / Export
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <h3>Total Revenue</h3>
+                        <p id="salesTotalRevenue"
+                            class="stat-value">$0.00</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Total Orders</h3>
+                        <p id="salesTotalOrders"
+                            class="stat-value">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Average Order Value</h3>
+                        <p id="salesAverageOrder"
+                            class="stat-value">$0.00</p>
+                    </div>
+
+                </div>
+
+                <h3 class="section-title">
+                    Recent Transactions
+                </h3>
+
+                <div class="table-container">
+
+                    <table class="management-table">
+
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="salesTableBody">
+                            <tr>
+                                <td colspan="4">
+                                    No transactions to display.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="salesMessage"></p>
+
+            </section>
+
+            <!-- STAFF MANAGEMENT - ADMIN ONLY -->
+            <section id="staff" class="view" data-admin-only hidden>
+                <div class="view-header">
+                    <h2>Staff Management</h2>
+                </div>
+                <div class="table-container">
+                    <table class="management-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffTableBody">
+                            <tr>
+                                <td colspan="4">No staff accounts to display.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p id="staffMessage"></p>
             </section>
 
         </main>
@@ -98,4 +463,5 @@
     </div>
 
 </body>
+
 </html>
