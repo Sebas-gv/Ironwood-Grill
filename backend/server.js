@@ -438,7 +438,12 @@ app.post("/logout", (req, res) => {
 // GET all menu items
 // Access: Admin and Employee
 
-app.get('/api/products', requireStaffAPI, async (req, res) => {
+// ---------- MENU INVENTORY ----------
+
+// GET all menu items
+// Access: Admin and Employee
+
+app.get('/api/management/products', requireStaffAPI, async (req, res) => {
 
     try {
 
@@ -670,6 +675,567 @@ app.patch('/api/products/:id',
     }
 
 });
+// ==========================================
+// MANAGEMENT DASHBOARD API
+// ==========================================
+
+const LOW_STOCK = 5;
+
+const orderStates = [
+    "Pending",
+    "Preparing",
+    "Ready",
+    "Completed"
+];
+
+// ==========================================
+// CURRENT STAFF USER
+// ==========================================
+
+app.get(
+    "/api/management/me",
+    requireStaffAPI,
+    (req, res) => {
+        res.json({
+            username: req.user.username,
+            role: req.user.role,
+            loginAs: "staff"
+        });
+    }
+);
+
+// ==========================================
+// REUSABLE MANAGEMENT ROUTE HELPER
+// ==========================================
+
+function managementRoute(method, route, admin, handler) {
+
+    app[method](
+        "/api/management/" + route,
+        requireStaffAPI,
+        ...(admin ? [requireAdminAPI] : []),
+
+        async (req, res) => {
+
+            try {
+
+                await handler(req, res);
+
+            } catch (error) {
+
+                console.error("Management API:", error);
+
+                const status =
+                    error.code === 11000
+                        ? 409
+                        : ["CastError", "ValidationError"]
+                            .includes(error.name)
+                            ? 400
+                            : 500;
+
+                res.status(status).json({
+                    message:
+                        status === 409
+                            ? "Record already exists."
+                            : status === 400
+                                ? "Invalid record."
+                                : "Management request failed."
+                });
+
+            }
+
+        }
+    );
+}
+
+// ==========================================
+// SALES CALCULATION HELPER
+// ==========================================
+
+// Use Calgary's local date
+const restaurantDay = date =>
+    new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Edmonton",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(date);
+
+async function paidSales(range) {
+
+    const rows = await Transaction.find({
+        paymentStatus: "Paid"
+    })
+        .select("orderId customerId amount transactionDate")
+        .populate("customerId", "username")
+        .sort({ transactionDate: -1 })
+        .lean();
+
+    const now = new Date();
+    const today = restaurantDay(now);
+
+    const start = new Date(today + "T12:00:00Z");
+
+    start.setUTCDate(
+        start.getUTCDate() -
+        (range === "week" ? 6 :
+            range === "month" ? 29 : 0)
+    );
+
+    const first = restaurantDay(start);
+
+    const selected = rows.filter(transaction =>
+
+        range === "all" ||
+
+        (
+            transaction.transactionDate &&
+            restaurantDay(transaction.transactionDate) >= first &&
+            restaurantDay(transaction.transactionDate) <= today
+        )
+
+    );
+
+    const cents = selected.reduce(
+        (sum, transaction) =>
+            sum + Math.round(transaction.amount * 100),
+        0
+    );
+
+    return {
+        transactions: selected,
+        revenue: cents / 100,
+        totalOrders: selected.length,
+
+        average: selected.length
+            ? Math.round(cents / selected.length) / 100
+            : 0
+    };
+}
+
+// ==========================================
+// DASHBOARD OVERVIEW
+// Access: Admin and Employee
+// ==========================================
+
+managementRoute(
+    "get",
+    "dashboard",
+    false,
+
+    async (req, res) => {
+
+        const [
+            totalOrders,
+            menuItems,
+            lowStock
+        ] = await Promise.all([
+
+            Order.countDocuments(),
+
+            Product.countDocuments(),
+
+            Inventory.countDocuments({
+                quantityInStock: {
+                    $lte: LOW_STOCK
+                }
+            })
+
+        ]);
+
+        const data = {
+            totalOrders,
+            menuItems,
+            lowStock
+        };
+
+        // Only administrators can retrieve sales
+        if (req.user.role === "admin") {
+
+            const sales = await paidSales("today");
+
+            data.todaySales = sales.revenue;
+
+        }
+
+        res.json(data);
+
+    }
+);
+
+// ==========================================
+// ORDER MANAGEMENT
+// ==========================================
+
+// GET all customer orders
+// Access: Admin and Employee
+
+managementRoute(
+    "get",
+    "orders",
+    false,
+
+    async (req, res) => {
+
+        const orders = await Order.find()
+            .populate("customerId", "username")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        res.json(orders);
+
+    }
+);
+
+// PATCH order status
+// Access: Admin and Employee
+
+managementRoute(
+    "patch",
+    "orders/:id/status",
+    false,
+
+    async (req, res) => {
+
+        const index = orderStates.indexOf(
+            req.body?.status
+        );
+
+        // Prevent invalid status transitions
+        if (index < 1) {
+
+            return res.status(400).json({
+                message: "Invalid next status."
+            });
+
+        }
+
+        const order = await Order.findOneAndUpdate(
+
+            {
+                _id: req.params.id,
+                status: orderStates[index - 1]
+            },
+
+            {
+                $set: {
+                    status: orderStates[index]
+                }
+            },
+
+            {
+                new: true,
+                runValidators: true
+            }
+
+        );
+
+        if (!order) {
+
+            return res.status(409).json({
+                message:
+                    "Order status changed or transition is invalid. Refresh orders."
+            });
+
+        }
+
+        res.json(order);
+
+    }
+);
+
+// ==========================================
+// INVENTORY MANAGEMENT
+// ==========================================
+
+// GET all inventory records
+// Access: Admin and Employee
+
+managementRoute(
+    "get",
+    "inventory",
+    false,
+
+    async (req, res) => {
+
+        const items = await Inventory.find()
+            .populate("productId", "name")
+            .lean();
+
+        res.json({
+            items,
+            threshold: LOW_STOCK
+        });
+
+    }
+);
+
+// Validate stock quantity
+
+const validStock = quantity =>
+    Number.isSafeInteger(quantity) &&
+    quantity >= 0;
+
+// POST - Add inventory record
+// Access: Admin only
+
+managementRoute(
+    "post",
+    "inventory",
+    true,
+
+    async (req, res) => {
+
+        const {
+            productId,
+            quantityInStock
+        } = req.body || {};
+
+        if (
+            !mongoose.isObjectIdOrHexString(productId) ||
+            !validStock(quantityInStock)
+        ) {
+
+            return res.status(400).json({
+                message:
+                    "Select a product and enter a non-negative whole number."
+            });
+
+        }
+
+        const productExists = await Product.exists({
+            _id: productId
+        });
+
+        if (!productExists) {
+
+            return res.status(404).json({
+                message: "Product not found."
+            });
+
+        }
+
+        const inventory = await Inventory.create({
+            productId,
+            quantityInStock
+        });
+
+        res.status(201).json(inventory);
+
+    }
+);
+
+// PATCH - Update inventory quantity
+// Access: Admin and Employee
+
+managementRoute(
+    "patch",
+    "inventory/:id",
+    false,
+
+    async (req, res) => {
+
+        const {
+            quantityInStock
+        } = req.body || {};
+
+        if (!validStock(quantityInStock)) {
+
+            return res.status(400).json({
+                message:
+                    "Enter a non-negative whole number."
+            });
+
+        }
+
+        const item = await Inventory.findByIdAndUpdate(
+
+            req.params.id,
+
+            {
+                $set: {
+                    quantityInStock
+                }
+            },
+
+            {
+                new: true,
+                runValidators: true
+            }
+
+        );
+
+        if (!item) {
+
+            return res.status(404).json({
+                message: "Inventory record not found."
+            });
+
+        }
+
+        res.json(item);
+
+    }
+);
+
+// DELETE - Remove inventory record
+// Access: Admin only
+
+managementRoute(
+    "delete",
+    "inventory/:id",
+    true,
+
+    async (req, res) => {
+
+        const item = await Inventory.findByIdAndDelete(
+            req.params.id
+        );
+
+        if (!item) {
+
+            return res.status(404).json({
+                message: "Inventory record not found."
+            });
+
+        }
+
+        res.json({
+            message: "Inventory record removed."
+        });
+
+    }
+);
+
+// ==========================================
+// SALES REPORTING
+// Access: Admin only
+// ==========================================
+
+managementRoute(
+    "get",
+    "sales",
+    true,
+
+    async (req, res) => {
+
+        const range = req.query.range || "today";
+
+        const allowedRanges = [
+            "today",
+            "week",
+            "month",
+            "all"
+        ];
+
+        if (!allowedRanges.includes(range)) {
+
+            return res.status(400).json({
+                message: "Invalid date range."
+            });
+
+        }
+
+        const sales = await paidSales(range);
+
+        res.json(sales);
+
+    }
+);
+
+// ==========================================
+// STAFF MANAGEMENT
+// Access: Admin only
+// ==========================================
+
+// GET user accounts
+
+managementRoute(
+    "get",
+    "staff",
+    true,
+
+    async (req, res) => {
+
+        const users = await User.find()
+            .select("username email role")
+            .sort({ username: 1 })
+            .lean();
+
+        res.json(users);
+
+    }
+);
+
+// PATCH - Update user role
+
+managementRoute(
+    "patch",
+    "staff/:id/role",
+    true,
+
+    async (req, res) => {
+
+        const role = req.body?.role;
+
+        const allowedRoles = [
+            "user",
+            "employee",
+            "admin"
+        ];
+
+        if (!allowedRoles.includes(role)) {
+
+            return res.status(400).json({
+                message: "Invalid role."
+            });
+
+        }
+
+        // Prevent administrators from changing
+        // their own role
+
+        if (
+            String(req.user._id) ===
+            req.params.id.toLowerCase()
+        ) {
+
+            return res.status(403).json({
+                message:
+                    "You cannot change your own role."
+            });
+
+        }
+
+        const user = await User.findByIdAndUpdate(
+
+            req.params.id,
+
+            {
+                $set: {
+                    role
+                }
+            },
+
+            {
+                new: true,
+                runValidators: true
+            }
+
+        ).select("username email role");
+
+        if (!user) {
+
+            return res.status(404).json({
+                message: "User not found."
+            });
+
+        }
+
+        res.json(user);
+
+    }
+);
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

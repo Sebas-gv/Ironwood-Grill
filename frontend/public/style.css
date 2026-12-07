@@ -945,3 +945,951 @@ footer a {
     opacity: 0.5;
     cursor: not-allowed;
 }
+/* ==========================================
+   ROLE-BASED DASHBOARD VISIBILITY
+   ========================================== */
+
+.dashboard-page [hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   MANAGEMENT TABLE STYLING
+   ========================================== */
+
+.dashboard-page .view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.dashboard-page .view-header h2 {
+    color: var(--accent-color);
+    margin: 0;
+}
+
+.dashboard-page .table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.dashboard-page .management-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+.dashboard-page .management-table th {
+    background-color: var(--primary-color);
+    color: var(--accent-color);
+    text-align: left;
+    padding: 15px;
+    border-bottom: 2px solid var(--accent-color);
+}
+
+.dashboard-page .management-table td {
+    padding: 15px;
+    border-bottom: 1px solid #444444;
+    color: var(--text-color);
+}
+
+.dashboard-page .management-table tbody tr:hover {
+    background-color: #292929;
+}
+
+/* Gold action buttons */
+
+.dashboard-page .gold-button {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+    border: 1px solid var(--accent-color);
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.dashboard-page .gold-button:hover {
+    background-color: var(--primary-color);
+    color: var(--accent-color);
+}
+
+/* Product availability */
+
+.dashboard-page .management-table .status-active {
+    color: #4CAF50;
+    font-weight: bold;
+}
+
+.dashboard-page .management-table .status-inactive {
+    color: #FF6B6B;
+    font-weight: bold;
+}
+
+.dashboard-page #menuMessage {
+    margin-top: 15px;
+    color: var(--accent-color);
+}
+
+/* ==========================================
+   ADD MENU ITEM FORM
+   ========================================== */
+
+.dashboard-page .menu-form-panel {
+    background-color: var(--primary-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-sizing: border-box;
+}
+
+.dashboard-page .menu-form-panel h3 {
+    color: var(--accent-color);
+    font-size: 23px;
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.dashboard-page .menu-form-panel form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.dashboard-page .menu-form-panel .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dashboard-page .menu-form-panel label {
+    color: var(--text-color);
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.dashboard-page .menu-form-panel input:not([type="checkbox"]),
+.dashboard-page .menu-form-panel textarea {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+    border: 1px solid #555555;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.dashboard-page .menu-form-panel input:focus,
+.dashboard-page .menu-form-panel textarea:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+.dashboard-page .menu-form-panel textarea {
+    resize: vertical;
+}
+
+.dashboard-page .checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dashboard-page .checkbox-group input {
+    accent-color: var(--accent-color);
+    width: 18px;
+    height: 18px;
+}
+
+.dashboard-page .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.dashboard-page .cancel-button {
+    background-color: transparent;
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.dashboard-page .cancel-button:hover {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+}
+
+.dashboard-page .menu-form-panel button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dashboard-page #addMenuItemMessage {
+    margin: 0;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+@media (max-width: 480px) {
+
+    .dashboard-page .menu-form-panel {
+        padding: 15px;
+    }
+
+    .dashboard-page .form-actions button {
+        width: 100%;
+    }
+
+}
+
+
+/* ==========================================
+   IRONWOOD GRILL - MANAGEMENT DASHBOARD
+   ========================================== */
+
+.dashboard-page {
+    background-color: #121212;
+    color: #F5F0E6;
+    min-height: 100vh;
+}
+
+.dashboard-page [hidden] {
+    display: none !important;
+}
+
+.dashboard-page *,
+.dashboard-page *::before,
+.dashboard-page *::after {
+    box-sizing: border-box;
+}
+
+
+/* ==========================================
+   DASHBOARD HEADER
+   ========================================== */
+
+.dashboard-page .management-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 24px 32px;
+    background-color: #1E1E1E;
+    border-bottom: 1px solid #C6A15B;
+}
+
+.dashboard-page .management-header h1 {
+    color: #C6A15B;
+    font-size: 28px;
+    margin: 0;
+}
+
+.dashboard-page .user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.dashboard-page .user-info p {
+    margin: 0;
+    font-size: 14px;
+    color: #B0B0B0;
+}
+
+.dashboard-page #logoutButton {
+    background-color: transparent;
+    color: #C6A15B;
+    border: 1px solid #C6A15B;
+    padding: 9px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.dashboard-page #logoutButton:hover {
+    background-color: #C6A15B;
+    color: #121212;
+}
+
+
+/* ==========================================
+   DASHBOARD LAYOUT
+   ========================================== */
+
+.dashboard-page .management-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    padding: 24px;
+    width: 100%;
+}
+
+.dashboard-page .sidebar {
+    background-color: #1E1E1E;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 16px;
+    position: sticky;
+    top: 20px;
+}
+
+.dashboard-page .navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dashboard-page .nav-button {
+    width: 100%;
+    padding: 15px 12px;
+    background-color: #252525;
+    color: #C6A15B;
+    border: 1px solid #494238;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.dashboard-page .nav-button:hover {
+    background-color: #383127;
+    border-color: #C6A15B;
+}
+
+.dashboard-page .nav-button.active {
+    background-color: #C6A15B;
+    color: #121212;
+    border-color: #C6A15B;
+}
+
+.dashboard-page .management-content {
+    background-color: #1E1E1E;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 28px;
+    min-width: 0;
+    width: 100%;
+    min-height: 550px;
+}
+
+.dashboard-page .view {
+    display: none;
+}
+
+.dashboard-page .view.active {
+    display: block;
+}
+
+
+/* ==========================================
+   SECTION HEADINGS
+   ========================================== */
+
+.dashboard-page .view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #383838;
+}
+
+.dashboard-page .view-header h2 {
+    color: #C6A15B;
+    font-size: 26px;
+    margin: 0;
+}
+
+.dashboard-page .view-description {
+    color: #B0B0B0;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 8px 0 0;
+}
+
+
+/* ==========================================
+   STATISTICS CARDS
+   ========================================== */
+
+.dashboard-page .stats-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+
+.dashboard-page .stat-card {
+    background-color: #171717;
+    border: 1px solid #383838;
+    border-top: 3px solid #C6A15B;
+    border-radius: 10px;
+    padding: 24px;
+    min-height: 135px;
+    transition: transform 0.2s;
+}
+
+.dashboard-page .stat-card:hover {
+    transform: translateY(-3px);
+    border-color: #C6A15B;
+}
+
+.dashboard-page .stat-card h3 {
+    color: #B0B0B0;
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0 0 16px;
+}
+
+.dashboard-page .stat-value {
+    color: #C6A15B;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page #dashboardTodaySales,
+.dashboard-page #salesTotalRevenue {
+    color: #81C784;
+}
+
+.dashboard-page #dashboardLowStock,
+.dashboard-page #inventoryLowStock {
+    color: #FFB74D;
+}
+
+.dashboard-page #inventoryOutOfStock {
+    color: #FF6B6B;
+}
+
+
+/* ==========================================
+   TABLES
+   ========================================== */
+
+.dashboard-page .table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.dashboard-page .management-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.dashboard-page .management-table th {
+    background-color: #121212;
+    color: #C6A15B;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 17px 15px;
+    border-bottom: 2px solid #C6A15B;
+}
+
+.dashboard-page .management-table td {
+    padding: 16px 15px;
+    color: #F5F0E6;
+    font-size: 14px;
+    border-bottom: 1px solid #383838;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .management-table tbody tr:nth-child(even) {
+    background-color: #242424;
+}
+
+.dashboard-page .management-table tbody tr:hover {
+    background-color: #302B23;
+}
+
+.dashboard-page .management-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.dashboard-page .management-table td[colspan] {
+    padding: 35px 20px;
+    text-align: center;
+    color: #B0B0B0;
+}
+
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+.dashboard-page .gold-button {
+    background-color: #C6A15B;
+    color: #121212;
+    border: 1px solid #C6A15B;
+    border-radius: 6px;
+    padding: 11px 18px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.dashboard-page .gold-button:hover {
+    background-color: #E1BC77;
+}
+
+.dashboard-page .management-action {
+    padding: 8px 12px;
+    font-size: 12px;
+    margin: 3px;
+    white-space: nowrap;
+}
+
+.dashboard-page .cancel-button {
+    background-color: transparent;
+    color: #C6A15B;
+    border: 1px solid #C6A15B;
+    padding: 11px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.dashboard-page .cancel-button:hover {
+    background-color: #383127;
+}
+
+.dashboard-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dashboard-page button:focus-visible {
+    outline: 2px solid #F5F0E6;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   ORDER MANAGEMENT
+   ========================================== */
+
+.dashboard-page .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.dashboard-page .order-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dashboard-page .filter-button {
+    background-color: #171717;
+    color: #B0B0B0;
+    border: 1px solid #494949;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.dashboard-page .filter-button:hover {
+    color: #C6A15B;
+    border-color: #C6A15B;
+}
+
+.dashboard-page .filter-button.active {
+    background-color: #C6A15B;
+    color: #121212;
+    border-color: #C6A15B;
+}
+
+.dashboard-page .search-input {
+    background-color: #121212;
+    color: #F5F0E6;
+    border: 1px solid #494949;
+    border-radius: 7px;
+    padding: 12px 15px;
+    min-width: 0;
+    max-width: 100%;
+    width: 260px;
+}
+
+
+/* ==========================================
+   PRODUCT AVAILABILITY
+   ========================================== */
+
+.dashboard-page .management-table .status-active {
+    color: #81C784;
+    font-weight: bold;
+}
+
+.dashboard-page .management-table .status-inactive {
+    color: #FF6B6B;
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   ADD MENU ITEM FORM
+   ========================================== */
+
+.dashboard-page .menu-form-panel {
+    background-color: #171717;
+    border: 1px solid #C6A15B;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 25px;
+}
+
+.dashboard-page .menu-form-panel h3 {
+    color: #C6A15B;
+    font-size: 22px;
+    margin: 0 0 24px;
+}
+
+.dashboard-page .menu-form-panel form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.dashboard-page .menu-form-panel .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.dashboard-page .menu-form-panel label {
+    color: #F5F0E6;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dashboard-page .menu-form-panel input:not([type="checkbox"]),
+.dashboard-page .menu-form-panel textarea {
+    width: 100%;
+    padding: 13px;
+    background-color: #242424;
+    color: #F5F0E6;
+    border: 1px solid #494949;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.dashboard-page .menu-form-panel textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.dashboard-page input:focus,
+.dashboard-page textarea:focus,
+.dashboard-page select:focus {
+    outline: 2px solid #C6A15B;
+    outline-offset: 1px;
+}
+
+.dashboard-page .checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    grid-column: 1 / -1;
+}
+
+.dashboard-page .checkbox-group input {
+    accent-color: #C6A15B;
+    width: 18px;
+    height: 18px;
+}
+
+.dashboard-page .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    grid-column: 1 / -1;
+}
+
+.dashboard-page #addMenuItemMessage {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #C6A15B;
+}
+
+
+/* ==========================================
+   SALES AND STAFF MANAGEMENT
+   ========================================== */
+
+.dashboard-page .sales-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dashboard-page select {
+    background-color: #121212;
+    color: #F5F0E6;
+    border: 1px solid #C6A15B;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.dashboard-page select option {
+    background-color: #1E1E1E;
+    color: #F5F0E6;
+}
+
+.dashboard-page #staffTableBody select {
+    margin-right: 10px;
+    margin-bottom: 6px;
+}
+
+
+/* ==========================================
+   FEEDBACK MESSAGES
+   ========================================== */
+
+.dashboard-page #dashboardMessage,
+.dashboard-page #ordersMessage,
+.dashboard-page #menuMessage,
+.dashboard-page #inventoryMessage,
+.dashboard-page #salesMessage,
+.dashboard-page #staffMessage {
+    color: #C6A15B;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+
+/* ==========================================
+   TABLE SCROLLBAR
+   ========================================== */
+
+.dashboard-page .table-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.dashboard-page .table-container::-webkit-scrollbar-track {
+    background-color: #121212;
+}
+
+.dashboard-page .table-container::-webkit-scrollbar-thumb {
+    background-color: #8D7446;
+    border-radius: 8px;
+}
+
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+   ========================================== */
+
+@media screen and (max-width: 1024px) {
+
+    .dashboard-page .management-layout {
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 16px;
+        padding: 16px;
+    }
+
+    .dashboard-page .management-content {
+        padding: 20px;
+    }
+
+    .dashboard-page .stats-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+   ========================================== */
+
+@media screen and (max-width: 768px) {
+
+    .dashboard-page .management-header {
+        padding: 20px;
+    }
+
+    .dashboard-page .management-header h1 {
+        font-size: 23px;
+    }
+
+    .dashboard-page .user-info {
+        align-items: flex-start;
+    }
+
+    .dashboard-page .management-layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+    }
+
+    .dashboard-page .sidebar {
+        position: static;
+        width: 100%;
+    }
+
+    .dashboard-page .navigation {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .dashboard-page .nav-button {
+        text-align: center;
+        font-size: 13px;
+        padding: 12px 8px;
+    }
+
+    .dashboard-page .management-content {
+        padding: 18px;
+        min-height: 400px;
+    }
+
+    .dashboard-page .view-header h2 {
+        font-size: 22px;
+    }
+
+    .dashboard-page .menu-form-panel form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-page .search-input {
+        width: 100%;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+
+    .dashboard-page .stats-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-page .stat-card {
+        min-height: 110px;
+        padding: 18px;
+    }
+
+    .dashboard-page .stat-value {
+        font-size: 28px;
+    }
+
+    .dashboard-page .menu-form-panel {
+        padding: 16px;
+    }
+
+    .dashboard-page .form-actions button {
+        width: 100%;
+    }
+
+}
+
+
+/* ==========================================
+   PRINT SALES REPORT
+   ========================================== */
+
+@media print {
+
+    body.dashboard-page {
+        display: block !important;
+        background: white !important;
+        color: black !important;
+        margin: 0;
+        padding: 0;
+    }
+
+    .dashboard-page .management-header,
+    .dashboard-page .sidebar,
+    .dashboard-page .view:not(#sales),
+    .dashboard-page #printSalesButton,
+    .dashboard-page .sales-controls {
+        display: none !important;
+    }
+
+    .dashboard-page .management-layout,
+    .dashboard-page .management-content {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: white !important;
+    }
+
+    .dashboard-page #sales.active:not([hidden]),
+    .dashboard-page #sales.active:not([hidden]) * {
+        visibility: visible !important;
+        color: black !important;
+        background: white !important;
+        box-shadow: none !important;
+    }
+
+    .dashboard-page #sales .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .dashboard-page #sales .stat-card {
+        border: 1px solid #999;
+        break-inside: avoid;
+    }
+
+    .dashboard-page #sales .table-container {
+        overflow: visible;
+    }
+
+    .dashboard-page #sales .management-table {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .dashboard-page #sales .management-table th,
+    .dashboard-page #sales .management-table td {
+        border: 1px solid #999;
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .dashboard-page #sales tr {
+        break-inside: avoid;
+    }
+
+}
