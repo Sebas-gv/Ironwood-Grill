@@ -989,7 +989,7 @@ managementRoute(
             },
 
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
 
@@ -1003,6 +1003,23 @@ managementRoute(
             });
 
         }
+
+        // Send pickup notification when the order is ready
+if (order.status === "Ready") {
+    try {
+        const customer = await User.findById(order.customerId);
+
+        if (customer) {
+            await sendOrderReadyEmail(
+                customer.username,
+                customer.email,
+                order
+            );
+        }
+    } catch (error) {
+        console.error("Error sending notification:", error);
+    }
+}
 
         res.json(order);
 
