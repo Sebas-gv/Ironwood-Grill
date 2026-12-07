@@ -1893,3 +1893,266 @@ footer a {
     }
 
 }
+
+/* =====================================
+   CUSTOMER ORDER TRACKING
+===================================== */
+
+.tracking-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1E1E1E;
+    padding: 20px 40px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.tracking-navbar h1 {
+    color: #C6A15B;
+    font-size: 26px;
+    letter-spacing: 2px;
+    margin: 0;
+}
+
+.tracking-navbar nav {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.tracking-navbar nav a {
+    color: #F5F0E6;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.tracking-navbar nav a:hover,
+.tracking-navbar nav a.active {
+    color: #C6A15B;
+}
+
+.tracking-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+    color: #F5F0E6;
+}
+
+.tracking-heading {
+    margin-bottom: 35px;
+}
+
+.tracking-heading h1 {
+    color: #C6A15B;
+    font-size: 36px;
+}
+
+.tracking-heading p {
+    color: #B0B0B0;
+    margin: 15px 0;
+}
+
+#refreshOrders,
+.order-more-btn {
+    background: #C6A15B;
+    color: #121212;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+}
+
+#refreshOrders:hover,
+.order-more-btn:hover {
+    background: #D8B779;
+}
+
+.tracking-section {
+    background: #1F1F1F;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.tracking-section h2 {
+    color: #C6A15B;
+    margin-bottom: 20px;
+}
+
+.empty-orders {
+    color: #B0B0B0;
+    text-align: center;
+    padding: 30px;
+}
+
+/* Order Card */
+
+.order-card {
+    background: #121212;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.order-id {
+    color: #C6A15B;
+}
+
+.order-date {
+    color: #B0B0B0;
+    font-size: 14px;
+}
+
+.order-status {
+    background: #C6A15B;
+    color: #121212;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Order Progress */
+
+.order-progress {
+    display: flex;
+    justify-content: space-between;
+    margin: 35px 0;
+    gap: 10px;
+}
+
+.progress-step {
+    flex: 1;
+    text-align: center;
+    color: #B0B0B0;
+}
+
+.step-circle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 10px;
+    background: #333;
+    border-radius: 50%;
+    color: white;
+}
+
+.progress-step.active .step-circle,
+.progress-step.completed .step-circle {
+    background: #C6A15B;
+    color: #121212;
+}
+
+.progress-step.active {
+    color: #C6A15B;
+    font-weight: bold;
+}
+
+.progress-step p {
+    font-size: 14px;
+}
+
+/* Order Details */
+
+.order-details {
+    border-top: 1px solid #333;
+    padding-top: 20px;
+}
+
+.order-details h4 {
+    color: #C6A15B;
+    margin-bottom: 15px;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+}
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #333;
+    padding-top: 15px;
+    margin-top: 15px;
+    color: #C6A15B;
+}
+
+.status-message {
+    background: #252525;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.order-more {
+    text-align: center;
+    margin: 30px 0;
+}
+
+#orderError {
+    color: #FF6B6B;
+}
+
+.tracking-footer {
+    text-align: center;
+    background: #1E1E1E;
+    color: #B0B0B0;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+
+    .tracking-navbar {
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .tracking-navbar nav {
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .tracking-container {
+        padding: 15px;
+    }
+
+    .tracking-section,
+    .order-card {
+        padding: 15px;
+    }
+
+    .progress-step p {
+        font-size: 11px;
+    }
+
+    .step-circle {
+        width: 30px;
+        height: 30px;
+    }
+
+    #refreshOrders {
+        width: 100%;
+    }
+}
