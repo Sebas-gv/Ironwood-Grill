@@ -139,6 +139,7 @@ const sendView = (file) => (req, res) =>
 
 app.get(["/", "/index.html"], requireLogin, sendView("index.html"));
 app.get(["/menu", "/menu.html"], requireLogin, sendView("menu.html"));
+app.get(["/order", "/order.html"], requireLogin, sendView("order.html"));
 app.get("/dashboard", requireLogin, requireStaff, sendView("dashboard.html"));
 app.get("/login", sendView("login.html"));
 app.get("/register", sendView("register.html"));
@@ -339,6 +340,69 @@ app.post("/api/orders", async (req, res) => {
     });
   }
 });
+
+// ==========================================
+// CUSTOMER ORDER TRACKING
+// ==========================================
+
+// GET orders belonging to the logged-in customer
+app.get("/api/customer/orders", async (req, res) => {
+
+    res.set("Cache-Control", "no-store");
+
+    try {
+
+        // Verify the logged-in user
+        const sessionUser = getUser(req);
+
+        if (!sessionUser) {
+            return res.status(401).json({
+                message: "Please log in to view your orders."
+            });
+        }
+
+        // Only allow customer sessions
+        if (sessionUser.loginAs !== "customer") {
+            return res.status(403).json({
+                message: "Customer access required."
+            });
+        }
+
+        // Find the customer in MongoDB
+        const customer = await User.findOne({
+            username: sessionUser.username
+        }).select("_id");
+
+        if (!customer) {
+            return res.status(404).json({
+                message: "Customer not found."
+            });
+        }
+
+        // Retrieve only this customer's orders
+        const orders = await Order.find({
+            customerId: customer._id
+        })
+            .select("_id items totalAmount status createdAt")
+            .populate("items.productId", "name")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        // Return the orders
+        return res.status(200).json(orders);
+
+    } catch (error) {
+
+        console.error("Customer order tracking error:", error);
+
+        return res.status(500).json({
+            message: "Unable to retrieve your orders."
+        });
+
+    }
+
+});
+
 
 //--------- Register a new user --------
 app.post("/register", async (req, res) => {

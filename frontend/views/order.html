@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Tracking | Ironwood Grill</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="tracking-navbar">
+
+        <h1>IRONWOOD GRILL</h1>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="menu.html">Menu</a>
+            <a href="order.html" class="active">Order Tracking</a>
+        </nav>
+
+    </header>
+
+    <!-- Main Content -->
+    <main class="tracking-container">
+
+        <!-- Page Heading -->
+        <section class="tracking-heading">
+
+            <h1>My Orders</h1>
+
+            <p>
+                Track your current orders and view your previous orders.
+            </p>
+
+            <button id="refreshOrders">
+                Refresh Orders
+            </button>
+
+        </section>
+
+        <!-- Loading Message -->
+        <p id="loadingMessage" hidden>
+            Loading your orders...
+        </p>
+
+        <!-- Error Message -->
+        <p id="orderError" hidden></p>
+
+        <!-- Active Orders -->
+        <section class="tracking-section">
+
+            <h2>Active Orders</h2>
+
+            <div id="activeOrders">
+
+                <p class="empty-orders">
+                    You currently have no active orders.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Order History -->
+        <section class="tracking-section">
+
+            <h2>Order History</h2>
+
+            <div id="orderHistory">
+
+                <p class="empty-orders">
+                    You have no previous orders.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Order More Button -->
+        <div class="order-more">
+
+            <a href="menu.html" class="order-more-btn">
+                Explore Our Menu
+            </a>
+
+        </div>
+
+    </main>
+
+    <!-- Order Card Template -->
+    <template id="orderTemplate">
+
+        <article class="order-card">
+
+            <div class="order-card-header">
+
+                <div>
+                    <h3 class="order-id"></h3>
+                    <p class="order-date"></p>
+                </div>
+
+                <span class="order-status"></span>
+
+            </div>
+
+           <div class="order-progress">
+
+    <div class="progress-step" data-status="Pending">
+        <span class="step-circle">1</span>
+        <p>Order Placed</p>
+    </div>
+
+    <div class="progress-step" data-status="Preparing">
+        <span class="step-circle">2</span>
+        <p>Preparing</p>
+    </div>
+
+    <div class="progress-step" data-status="Ready">
+        <span class="step-circle">3</span>
+        <p>Ready for Pickup</p>
+    </div>
+
+    <div class="progress-step" data-status="Completed">
+        <span class="step-circle">4</span>
+        <p>Completed</p>
+    </div>
+
+</div>
+
+            <!-- Ordered Items -->
+            <div class="order-details">
+
+                <h4>Order Details</h4>
+
+                <div class="order-items"></div>
+
+            </div>
+
+            <!-- Order Total -->
+            <div class="order-total">
+
+                <strong>Total</strong>
+
+                <strong class="total-amount"></strong>
+
+            </div>
+
+            <!-- Status Message -->
+            <p class="status-message"></p>
+
+        </article>
+
+    </template>
+
+    <!-- Footer -->
+    <footer class="tracking-footer">
+
+        <p>&copy; 2026 Ironwood Grill. All rights reserved.</p>
+
+    </footer>
+
+    <script src="order.js" defer></script>
+
+</body>
+
+</html>
