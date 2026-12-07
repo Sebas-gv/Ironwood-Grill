@@ -66,5 +66,33 @@ async function sendOrderConfirmationEmail(username, email, order) {
         console.error('Error sending order confirmation email:', error.message);
     }
 }
+// Function to notify customers when their order is ready.
+async function sendOrderReadyEmail(username, email, order) {
+    const to = email;
+    const subject = 'Your Order is Ready - Ironwood Grill';
+    const text = `Hello ${username},
 
-export { sendWelcomeEmail, sendOrderConfirmationEmail };
+Your order with ID ${order._id} is now ready for pickup!
+
+Please come to the restaurant to collect your order.
+
+Best regards,
+The Ironwood Grill Team`;
+
+    try {
+        await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to,
+            subject,
+            text
+        });
+
+        console.log(`Order ready email sent to ${username} (${to})`);
+
+    } catch (error) {
+        console.error('Error sending order ready email:', error.message);
+        throw error; // Rethrow the error to be handled by the caller
+    }
+}
+
+export { sendWelcomeEmail, sendOrderConfirmationEmail, sendOrderReadyEmail };

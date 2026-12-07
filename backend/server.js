@@ -15,6 +15,7 @@ import mongoose from "mongoose";
 import {
   sendWelcomeEmail,
   sendOrderConfirmationEmail,
+  sendOrderReadyEmail,
 } from "./services/emailService.js"; 
 
 // Connect to the database
@@ -669,6 +670,117 @@ app.patch('/api/products/:id',
 
     }
 
+});
+
+// what this does is it allows staff to view all orders in the system. It uses the requireStaffAPI middleware to ensure that only authenticated staff members can access this endpoint. 
+// The orders are retrieved from the database and populated with user and product details before being sent back in the response. If there's an error during the process, it logs the error and returns a 500 status code with an appropriate message.
+app.get('/api/orders', requireStaffAPI, async (req, res) => { 
+    try {
+        const orders = await Order.find()
+            .populate('customerId', 'username')
+            .populate('items.productId', 'name category')
+            .sort({ createdAt: -1 });
+        res.status(200).json({ orders });
+        console.log('Orders fetched successfully.');
+        
+    } catch (error) {
+        console.error('Error fetching orders:', error);
+        res.status(500).json({ message: 'Unable to fetch orders.' });
+    }
+});
+
+// what this does is it allows staff members to update the status of a specific order. 
+// It uses the requireStaffAPI middleware to ensure that only authenticated staff members can access this endpoint. 
+// The order ID is extracted from the request parameters, and the new status is taken from the request body. 
+// The order is then updated in the database, and the updated order is returned in the response. 
+// If the order is not found or if there's an error during the process, appropriate error messages are returned.
+app.patch('/api/orders/:id/status', requireStaffAPI, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body || {};
+
+        // Validate order ID and status
+        if (!mongoose.isObjectIdOrHexString(id)) {
+            return res.status(400).json({
+                message: 'Invalid order ID.'
+            });
+        }
+
+        // Validate order status
+        const validStatuses = ['Pending', 'Preparing', 'Ready', 'Completed'];
+
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({
+                message: 'Invalid order status.'
+            });
+        }
+
+        // Retrieve the existing order
+        const existingOrder = await Order.findById(id);
+
+        if (!existingOrder) {
+            return res.status(404).json({
+                message: 'Order not found.'
+          });
+        }
+
+        const allowedTransitions = {
+            Pending: ['Preparing'],
+            Preparing: ['Ready'],
+            Ready: ['Completed'],
+            Completed: [] // No further transitions allowed
+        };
+
+        if (!allowedTransitions[existingOrder.status]?.includes(status)) {
+          return res.status(400).json({
+            message: `Order status cannot be changed from ${existingOrder.status} to ${status}.`
+          });
+        }
+
+        // Update the order status in the database
+        const order = await Order.findOneAndUpdate(
+            { 
+              _id: id, 
+              status: existingOrder.status
+            },
+
+            { $set: { status } },
+            { returnDocument: 'after', runValidators: true }
+        );
+
+        // Handle concurrent order status changes
+        if (!order) {
+          return res.status(409).json({
+            message: 'Order status has changed. Please refresh and try again.'
+          });
+        }
+
+        // If the order status is updated to "Ready", send an email notification to the customer
+        if (order.status === 'Ready') {
+            try {
+                const customer = await User.findById(order.customerId);
+                if (customer) {
+                    await sendOrderReadyEmail(customer.username, customer.email, order);
+                }
+            } catch (error) {
+                console.error('Error sending order ready email:', error);
+            }
+        }
+
+        // Return the updated order in the response
+        res.status(200).json({
+            message: 'Order status updated successfully.',
+            order
+        });
+        // Log the successful update
+        console.log(`Order ${id} status updated to ${status}.`);
+
+    } catch (error) {
+        console.error('Error updating order status:', error);
+        res.status(500).json({
+            message: 'Unable to update order status.'
+        });
+    }
 });
 
 app.listen(PORT, () => {
