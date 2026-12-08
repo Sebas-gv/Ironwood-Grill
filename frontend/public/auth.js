@@ -101,6 +101,148 @@ if ($('registerForm')) {
     });
 }
 
+// ---------- FORGOT PASSWORD ----------
+if ($('forgotPasswordForm')) {
+    $('forgotPasswordForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        message.textContent = '';
+
+        const email = $('email').value.trim();
+        const submitButton = $('forgotPasswordForm').querySelector('button[type="submit"]');
+        if (submitButton.disabled) return;
+
+        // Validate the email address
+        if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
+            message.textContent = 'Please enter a valid email address.';
+            return;
+        }
+
+        // Prevent multiple submissions
+        submitButton.disabled = true;
+        submitButton.textContent = 'Sending...';
+
+        try {
+            const { ok, data } = await postJSON('/api/forgot-password', { email });
+
+            message.textContent = data.message;
+
+            if (ok) {
+                $('forgotPasswordForm').reset();
+            }
+
+        } catch (error) {
+            console.error('Password reset request error:', error);
+            message.textContent = 'Something went wrong. Please try again.';
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Send Reset Link';
+        }
+    });
+}
+
+// ---------- RESET PASSWORD ----------
+if ($('resetPasswordForm')) {
+    const form = $('resetPasswordForm');
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    // Retrieve the token from the URL
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+
+    // Remove the token from the visible URL
+    window.history.replaceState(null, '', window.location.pathname);
+
+    const requirementLabels = {
+        length: ['lengthRequirement', '8-128 characters'],
+        uppercase: ['uppercaseRequirement', 'At least one uppercase letter'],
+        symbol: ['symbolRequirement', 'At least one symbol']
+    };
+
+    const checkPasswordRequirements = (password) => ({
+        length: password.length >= 8 && password.length <= 128,
+        uppercase: /[A-Z]/.test(password),
+        symbol: /[^a-zA-Z0-9]/.test(password)
+    });
+
+    const renderRequirements = (password) => {
+        const result = checkPasswordRequirements(password);
+
+        for (const [key, [id, text]] of Object.entries(requirementLabels)) {
+            $(id).textContent = `${result[key] ? '✓' : '✗'} ${text}`;
+            $(id).classList.toggle('ok', result[key]);
+        }
+    };
+
+    $('newPassword').addEventListener('input', (event) => {
+        renderRequirements(event.target.value);
+    });
+
+    // Validate the reset token
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+        message.textContent = 'Invalid reset link. Please request a new one.';
+        submitButton.disabled = true;
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (submitButton.disabled) return;
+
+        message.textContent = '';
+
+        const newPassword = $('newPassword').value;
+        const confirmPassword = $('confirmPassword').value;
+
+        // Validate password requirements
+        if (!Object.values(checkPasswordRequirements(newPassword)).every(Boolean)) {
+            message.textContent = 'Please meet all password requirements.';
+            return;
+        }
+
+        // Check that both passwords match
+        if (newPassword !== confirmPassword) {
+            message.textContent = 'Passwords do not match.';
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Resetting...';
+
+        let resetSuccessful = false;
+
+        try {
+            const { ok, data } = await postJSON('/api/reset-password', {
+                token,
+                newPassword
+            });
+
+            message.textContent = data.message;
+
+            if (ok) {
+                resetSuccessful = true;
+                form.reset();
+                renderRequirements('');
+
+                submitButton.textContent = 'Password Reset Successful';
+
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 2000);
+            }
+
+        } catch (error) {
+            message.textContent = 'Something went wrong. Please try again.';
+
+        } finally {
+            if (!resetSuccessful) {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Reset Password';
+            }
+        }
+    });
+}
+
 // ---------- INDEX ----------
 if ($('logoutButton')) {
     // The server already protects the page; here we only show the user data.

@@ -1,4 +1,5 @@
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import path from 'path';
 import crypto from 'crypto';
 import fs from 'fs';
@@ -15,6 +16,8 @@ import mongoose from "mongoose";
 import {
   sendWelcomeEmail,
   sendOrderConfirmationEmail,
+  sendOrderReadyEmail,
+  sendPasswordResetEmail
 } from "./services/emailService.js"; 
 
 // Connect to the database
@@ -24,6 +27,51 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+
+// Password recovery rate limiter
+const forgotPasswordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: "Too many password reset requests. Please try again later."
+    }
+});
+
+// Password reset email rate limiter
+const forgotPasswordEmailLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 3,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: "Too many password reset emails. Please try again later."
+    },
+    keyGenerator: (req) => {
+    const { email } = req.body || {};
+
+    return typeof email === "string"
+        ? email.trim().toLowerCase()
+        : "";
+},
+skip: (req) => {
+    const { email } = req.body || {};
+
+    return typeof email !== "string" || email.trim() === "";
+}
+});
+
+// Password reset submission rate limiter
+const resetPasswordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: "Too many password reset attempts. Please try again later."
+    }
+});
 
 const publicPath = path.join(import.meta.dirname, "../frontend/public");
 const viewsPath = path.join(import.meta.dirname, "../frontend/views");
@@ -143,6 +191,16 @@ app.get(["/order", "/order.html"], requireLogin, sendView("order.html"));
 app.get("/dashboard", requireLogin, requireStaff, sendView("dashboard.html"));
 app.get("/login", sendView("login.html"));
 app.get("/register", sendView("register.html"));
+
+// Password recovery pages
+app.get("/forgot-password", sendView("forgot-password.html"));
+
+app.get("/reset-password", (req, res) => {
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Cache-Control", "no-store");
+
+    res.sendFile(path.join(viewsPath, "reset-password.html"));
+});
 
 // CSS, JavaScript and images
 app.use(express.static(publicPath));
@@ -490,6 +548,183 @@ app.post("/logout", (req, res) => {
     "token=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
   );
   res.json({ message: "Logged out" });
+});
+
+// ---------- PASSWORD RECOVERY ----------
+
+// Request a password reset email
+app.post(  "/api/forgot-password", forgotPasswordLimiter, forgotPasswordEmailLimiter, async (req, res) => {
+
+    const message = "If an account exists with that email, a password reset link will be sent.";
+
+    try {
+        // Retrieve and validate the email
+        const { email } = req.body || {};
+
+        if (typeof email !== "string" || email.trim() === "") {
+            return res.status(400).json({
+                message: "A valid email address is required."
+            });
+        }
+
+        // Find the user in MongoDB
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        // Prevent account enumeration
+        if (!user) {
+            return res.status(200).json({ message });
+        }
+
+        // Generate a secure random reset token
+        const resetToken = crypto.randomBytes(32).toString("hex");
+
+        // Hash the reset token
+        const resetTokenHash = crypto
+            .createHash("sha256")
+            .update(resetToken)
+            .digest("hex");
+
+        // Set the token expiration to 15 minutes
+        const resetTokenExpires = new Date(
+            Date.now() + 15 * 60 * 1000
+        );
+
+        // Construct the password reset link
+        const resetLink = new URL(
+            "/reset-password",
+            process.env.FRONTEND_URL
+        );
+
+        resetLink.searchParams.set("token", resetToken);
+
+        // Save the hashed token and expiration in MongoDB
+        user.resetTokenHash = resetTokenHash;
+        user.resetTokenExpires = resetTokenExpires;
+
+        await user.save();
+
+        // Send the password reset email without waiting for delivery
+        sendPasswordResetEmail(
+          user.username,
+          user.email,
+          resetLink.toString()
+
+     ).catch((emailError) => {
+    console.error("Password reset email delivery failed.");
+    });
+
+        // Return a generic response
+        return res.status(200).json({ message });
+
+    } catch (error) {
+        console.error("Error processing password reset request.");
+
+        return res.status(500).json({
+            message: "Unable to process password reset request."
+        });
+    }
+});
+
+// Reset the user's password
+app.post("/api/reset-password", resetPasswordLimiter, async (req, res) => {
+    try {
+        // 1. Retrieve the token and new password
+        const { token, newPassword } = req.body || {};
+
+        // 2. Validate the reset token
+        if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+            return res.status(400).json({
+                message: "A valid reset token is required."
+            });
+        }
+
+        // 3. Validate the new password
+        if (typeof newPassword !== "string" || newPassword.trim() === "") {
+            return res.status(400).json({
+                message: "A valid new password is required."
+            });
+        }
+
+        // 4. Check password requirements
+        if (
+            newPassword.length < 8 ||
+            newPassword.length > 128 ||
+            !/[A-Z]/.test(newPassword) ||
+            !/[^a-zA-Z0-9]/.test(newPassword)
+        ) {
+            return res.status(400).json({
+                message: "Please meet all password requirements."
+            });
+        }
+
+        // 5. Hash the received reset token
+        const resetTokenHash = crypto
+            .createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        // 6. Find the user with a valid, unexpired token
+        const user = await User.findOne({
+            resetTokenHash,
+            resetTokenExpires: { $gt: new Date() }
+        }).select("_id");
+
+        if (!user) {
+            return res.status(400).json({
+                message: "Invalid or expired password reset token."
+            });
+        }
+
+        // 7. Generate a new salt
+        const salt = crypto.randomBytes(16).toString("hex");
+
+        // 8. Hash the new password
+        const hashedPassword = hashPassword(newPassword, salt);
+
+        // 9. Update the password and invalidate the token
+        const updatedUser = await User.findOneAndUpdate(
+            {
+                _id: user._id,
+                resetTokenHash,
+                resetTokenExpires: { $gt: new Date() }
+            },
+            {
+                $set: {
+                    salt,
+                    hashedPassword,
+                    resetTokenHash: null,
+                    resetTokenExpires: null
+                }
+            },
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
+        ).select("_id");
+
+        // 10. Ensure the token was still valid during the update
+        if (!updatedUser) {
+            return res.status(400).json({
+                message: "Invalid or expired password reset token."
+            });
+        }
+
+        // 11. Return a successful response
+        console.log("Password reset completed successfully.");
+
+        return res.status(200).json({
+            message: "Password reset successfully. You can now log in with your new password."
+        });
+
+    } catch (error) {
+        console.error("Error processing password reset request.");
+
+        return res.status(500).json({
+            message: "Unable to process password reset request."
+        });
+    }
 });
 
 // ==========================================
@@ -988,7 +1223,7 @@ managementRoute(
             },
 
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
 
@@ -1002,6 +1237,23 @@ managementRoute(
             });
 
         }
+
+        // Send pickup notification when the order is ready
+if (order.status === "Ready") {
+    try {
+        const customer = await User.findById(order.customerId);
+
+        if (customer) {
+            await sendOrderReadyEmail(
+                customer.username,
+                customer.email,
+                order
+            );
+        }
+    } catch (error) {
+        console.error("Error sending notification:", error);
+    }
+}
 
         res.json(order);
 
@@ -1300,6 +1552,117 @@ managementRoute(
 
     }
 );
+
+// what this does is it allows staff to view all orders in the system. It uses the requireStaffAPI middleware to ensure that only authenticated staff members can access this endpoint. 
+// The orders are retrieved from the database and populated with user and product details before being sent back in the response. If there's an error during the process, it logs the error and returns a 500 status code with an appropriate message.
+app.get('/api/orders', requireStaffAPI, async (req, res) => { 
+    try {
+        const orders = await Order.find()
+            .populate('customerId', 'username')
+            .populate('items.productId', 'name category')
+            .sort({ createdAt: -1 });
+        res.status(200).json({ orders });
+        console.log('Orders fetched successfully.');
+        
+    } catch (error) {
+        console.error('Error fetching orders:', error);
+        res.status(500).json({ message: 'Unable to fetch orders.' });
+    }
+});
+
+// what this does is it allows staff members to update the status of a specific order. 
+// It uses the requireStaffAPI middleware to ensure that only authenticated staff members can access this endpoint. 
+// The order ID is extracted from the request parameters, and the new status is taken from the request body. 
+// The order is then updated in the database, and the updated order is returned in the response. 
+// If the order is not found or if there's an error during the process, appropriate error messages are returned.
+app.patch('/api/orders/:id/status', requireStaffAPI, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body || {};
+
+        // Validate order ID and status
+        if (!mongoose.isObjectIdOrHexString(id)) {
+            return res.status(400).json({
+                message: 'Invalid order ID.'
+            });
+        }
+
+        // Validate order status
+        const validStatuses = ['Pending', 'Preparing', 'Ready', 'Completed'];
+
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({
+                message: 'Invalid order status.'
+            });
+        }
+
+        // Retrieve the existing order
+        const existingOrder = await Order.findById(id);
+
+        if (!existingOrder) {
+            return res.status(404).json({
+                message: 'Order not found.'
+          });
+        }
+
+        const allowedTransitions = {
+            Pending: ['Preparing'],
+            Preparing: ['Ready'],
+            Ready: ['Completed'],
+            Completed: [] // No further transitions allowed
+        };
+
+        if (!allowedTransitions[existingOrder.status]?.includes(status)) {
+          return res.status(400).json({
+            message: `Order status cannot be changed from ${existingOrder.status} to ${status}.`
+          });
+        }
+
+        // Update the order status in the database
+        const order = await Order.findOneAndUpdate(
+            { 
+              _id: id, 
+              status: existingOrder.status
+            },
+
+            { $set: { status } },
+            { returnDocument: 'after', runValidators: true }
+        );
+
+        // Handle concurrent order status changes
+        if (!order) {
+          return res.status(409).json({
+            message: 'Order status has changed. Please refresh and try again.'
+          });
+        }
+
+        // If the order status is updated to "Ready", send an email notification to the customer
+        if (order.status === 'Ready') {
+            try {
+                const customer = await User.findById(order.customerId);
+                if (customer) {
+                    await sendOrderReadyEmail(customer.username, customer.email, order);
+                }
+            } catch (error) {
+                console.error('Error sending order ready email:', error);
+            }
+        }
+
+        // Return the updated order in the response
+        res.status(200).json({
+            message: 'Order status updated successfully.',
+            order
+        });
+        // Log the successful update
+        console.log(`Order ${id} status updated to ${status}.`);
+
+    } catch (error) {
+        console.error('Error updating order status:', error);
+        res.status(500).json({
+            message: 'Unable to update order status.'
+        });
+    }
+});
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

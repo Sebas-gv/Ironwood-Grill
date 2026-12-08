@@ -16,6 +16,8 @@ export const User = model('User', new Schema({
     email: { ...text, unique: true },
     salt: text,
     hashedPassword: text,
+    resetTokenHash: { type: String, default: null },
+    resetTokenExpires: { type: Date, default: null },
     role: { type: String, enum: ['user', 'employee', 'admin'], default: 'user' }
 }, withCreatedAt));
 

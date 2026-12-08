@@ -592,7 +592,9 @@ footer a {
 }
 
 /* Login form */
-.login-page #loginForm {
+.login-page #loginForm,
+.login-page #forgotPasswordForm,
+.login-page #resetPasswordForm {
     display: flex;
     flex-direction: column;
     gap: 20px;
