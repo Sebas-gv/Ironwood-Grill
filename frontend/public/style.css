@@ -592,7 +592,9 @@ footer a {
 }
 
 /* Login form */
-.login-page #loginForm {
+.login-page #loginForm,
+.login-page #forgotPasswordForm,
+.login-page #resetPasswordForm {
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -2155,4 +2157,27 @@ footer a {
     #refreshOrders {
         width: 100%;
     }
+}
+
+/* Password requirements */
+.login-page .requirements {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+    font-size: 13px;
+}
+
+.login-page .requirements li {
+    color: #ef4444;
+    margin-bottom: 5px;
+    transition: color 0.2s ease;
+}
+
+.login-page .requirements li.ok {
+    color: #22c55e;
+}
+
+.login-page .button-group button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }

@@ -1,4 +1,5 @@
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import path from 'path';
 import crypto from 'crypto';
 import fs from 'fs';
@@ -16,6 +17,7 @@ import {
   sendWelcomeEmail,
   sendOrderConfirmationEmail,
   sendOrderReadyEmail,
+  sendPasswordResetEmail
 } from "./services/emailService.js"; 
 
 // Connect to the database
@@ -25,6 +27,51 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+
+// Password recovery rate limiter
+const forgotPasswordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: "Too many password reset requests. Please try again later."
+    }
+});
+
+// Password reset email rate limiter
+const forgotPasswordEmailLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 3,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: "Too many password reset emails. Please try again later."
+    },
+    keyGenerator: (req) => {
+    const { email } = req.body || {};
+
+    return typeof email === "string"
+        ? email.trim().toLowerCase()
+        : "";
+},
+skip: (req) => {
+    const { email } = req.body || {};
+
+    return typeof email !== "string" || email.trim() === "";
+}
+});
+
+// Password reset submission rate limiter
+const resetPasswordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: "Too many password reset attempts. Please try again later."
+    }
+});
 
 const publicPath = path.join(import.meta.dirname, "../frontend/public");
 const viewsPath = path.join(import.meta.dirname, "../frontend/views");
@@ -144,6 +191,16 @@ app.get(["/order", "/order.html"], requireLogin, sendView("order.html"));
 app.get("/dashboard", requireLogin, requireStaff, sendView("dashboard.html"));
 app.get("/login", sendView("login.html"));
 app.get("/register", sendView("register.html"));
+
+// Password recovery pages
+app.get("/forgot-password", sendView("forgot-password.html"));
+
+app.get("/reset-password", (req, res) => {
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Cache-Control", "no-store");
+
+    res.sendFile(path.join(viewsPath, "reset-password.html"));
+});
 
 // CSS, JavaScript and images
 app.use(express.static(publicPath));
@@ -491,6 +548,183 @@ app.post("/logout", (req, res) => {
     "token=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
   );
   res.json({ message: "Logged out" });
+});
+
+// ---------- PASSWORD RECOVERY ----------
+
+// Request a password reset email
+app.post(  "/api/forgot-password", forgotPasswordLimiter, forgotPasswordEmailLimiter, async (req, res) => {
+
+    const message = "If an account exists with that email, a password reset link will be sent.";
+
+    try {
+        // Retrieve and validate the email
+        const { email } = req.body || {};
+
+        if (typeof email !== "string" || email.trim() === "") {
+            return res.status(400).json({
+                message: "A valid email address is required."
+            });
+        }
+
+        // Find the user in MongoDB
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        // Prevent account enumeration
+        if (!user) {
+            return res.status(200).json({ message });
+        }
+
+        // Generate a secure random reset token
+        const resetToken = crypto.randomBytes(32).toString("hex");
+
+        // Hash the reset token
+        const resetTokenHash = crypto
+            .createHash("sha256")
+            .update(resetToken)
+            .digest("hex");
+
+        // Set the token expiration to 15 minutes
+        const resetTokenExpires = new Date(
+            Date.now() + 15 * 60 * 1000
+        );
+
+        // Construct the password reset link
+        const resetLink = new URL(
+            "/reset-password",
+            process.env.FRONTEND_URL
+        );
+
+        resetLink.searchParams.set("token", resetToken);
+
+        // Save the hashed token and expiration in MongoDB
+        user.resetTokenHash = resetTokenHash;
+        user.resetTokenExpires = resetTokenExpires;
+
+        await user.save();
+
+        // Send the password reset email without waiting for delivery
+        sendPasswordResetEmail(
+          user.username,
+          user.email,
+          resetLink.toString()
+
+     ).catch((emailError) => {
+    console.error("Password reset email delivery failed.");
+    });
+
+        // Return a generic response
+        return res.status(200).json({ message });
+
+    } catch (error) {
+        console.error("Error processing password reset request.");
+
+        return res.status(500).json({
+            message: "Unable to process password reset request."
+        });
+    }
+});
+
+// Reset the user's password
+app.post("/api/reset-password", resetPasswordLimiter, async (req, res) => {
+    try {
+        // 1. Retrieve the token and new password
+        const { token, newPassword } = req.body || {};
+
+        // 2. Validate the reset token
+        if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+            return res.status(400).json({
+                message: "A valid reset token is required."
+            });
+        }
+
+        // 3. Validate the new password
+        if (typeof newPassword !== "string" || newPassword.trim() === "") {
+            return res.status(400).json({
+                message: "A valid new password is required."
+            });
+        }
+
+        // 4. Check password requirements
+        if (
+            newPassword.length < 8 ||
+            newPassword.length > 128 ||
+            !/[A-Z]/.test(newPassword) ||
+            !/[^a-zA-Z0-9]/.test(newPassword)
+        ) {
+            return res.status(400).json({
+                message: "Please meet all password requirements."
+            });
+        }
+
+        // 5. Hash the received reset token
+        const resetTokenHash = crypto
+            .createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        // 6. Find the user with a valid, unexpired token
+        const user = await User.findOne({
+            resetTokenHash,
+            resetTokenExpires: { $gt: new Date() }
+        }).select("_id");
+
+        if (!user) {
+            return res.status(400).json({
+                message: "Invalid or expired password reset token."
+            });
+        }
+
+        // 7. Generate a new salt
+        const salt = crypto.randomBytes(16).toString("hex");
+
+        // 8. Hash the new password
+        const hashedPassword = hashPassword(newPassword, salt);
+
+        // 9. Update the password and invalidate the token
+        const updatedUser = await User.findOneAndUpdate(
+            {
+                _id: user._id,
+                resetTokenHash,
+                resetTokenExpires: { $gt: new Date() }
+            },
+            {
+                $set: {
+                    salt,
+                    hashedPassword,
+                    resetTokenHash: null,
+                    resetTokenExpires: null
+                }
+            },
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
+        ).select("_id");
+
+        // 10. Ensure the token was still valid during the update
+        if (!updatedUser) {
+            return res.status(400).json({
+                message: "Invalid or expired password reset token."
+            });
+        }
+
+        // 11. Return a successful response
+        console.log("Password reset completed successfully.");
+
+        return res.status(200).json({
+            message: "Password reset successfully. You can now log in with your new password."
+        });
+
+    } catch (error) {
+        console.error("Error processing password reset request.");
+
+        return res.status(500).json({
+            message: "Unable to process password reset request."
+        });
+    }
 });
 
 // ==========================================

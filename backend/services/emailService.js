@@ -95,4 +95,45 @@ The Ironwood Grill Team`;
     }
 }
 
-export { sendWelcomeEmail, sendOrderConfirmationEmail, sendOrderReadyEmail };
+// Function to send a password reset email to a user.
+async function sendPasswordResetEmail(username, email, resetLink) {
+    const to = email;
+    const subject = 'Password Reset Request - Ironwood Grill';
+
+    const text = `Hello ${username},
+
+You have requested a password reset for your Ironwood Grill account.
+
+Please click the link below to reset your password:
+
+${resetLink}
+
+This link will expire in 15 minutes.
+
+If you did not request this, please ignore this email.
+
+Best regards,
+The Ironwood Grill Team`;
+
+    try {
+        await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to,
+            subject,
+            text
+        });
+
+        console.log(`Password reset email sent to ${username} (${to})`);
+
+    } catch (error) {
+        console.error('Error sending password reset email:', error.message);
+        throw error;
+    }
+}
+
+export {
+    sendWelcomeEmail,
+    sendOrderConfirmationEmail,
+    sendOrderReadyEmail,
+    sendPasswordResetEmail
+};
