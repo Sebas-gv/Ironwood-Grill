@@ -1664,6 +1664,23 @@ app.patch('/api/orders/:id/status', requireStaffAPI, async (req, res) => {
     }
 });
 
+// ==========================================
+// ASSIGNMENT 2 - FRANLY
+// ==========================================
+
+app.post("/api/assignment2/franly", (req, res) => {
+const instructor = req.body?.instructor;
+const password = req.body?.password;
+const expectedPassword = process.env.ASSIGNMENT2_FRANLY_PASSWORD;
+
+if (expectedPassword && instructor === "Will" && password === expectedPassword) {
+res.status(200).type("text/plain").send("Franly Enmanuel Javier Rodriguez");
+} else {
+    res.status(401).json({ message: "Invalid credentials." });
+}
+
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
