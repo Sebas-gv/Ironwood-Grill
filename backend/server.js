@@ -20,7 +20,6 @@ import {
   sendPasswordResetEmail
 } from "./services/emailService.js"; 
 import kioskRoutes from "./KioskRoutes.js";
-app.use(kioskRoutes);
 
 // Connect to the database
 await connectDB();
@@ -29,6 +28,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use(kioskRoutes);
 
 // Password recovery rate limiter
 const forgotPasswordLimiter = rateLimit({
