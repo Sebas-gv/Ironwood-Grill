@@ -3,6 +3,8 @@ const $ = (id) => document.getElementById(id);
 const cart = new Map(); // productId -> { product, quantity }
 let idleTimer;
 
+//making it lowe case
+
 async function api(url, body) {
     const response = await fetch(url, body && {
         method: "POST",
