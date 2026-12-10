@@ -1683,6 +1683,23 @@ res.status(200).type("text/plain").send("Franly Enmanuel Javier Rodriguez");
 
 });
 
+
+// ==========================================
+// ASSIGNMENT 2 - SEBASTIAN
+// ==========================================
+
+app.post("/api/assignment2/sebastian", (req, res) => {
+    const { instructor, password } = req.body || {};
+    const expectedPassword = process.env.ASSIGNMENT2_SEBASTIAN_PASSWORD;
+    
+    // Reject if the variable is not set or any value is wrong or missing
+    if (!expectedPassword || instructor !== "Will" || password !== expectedPassword) {
+        return res.status(401).json({ message: "Invalid credentials." });
+    }
+    
+    res.status(200).type("text/plain").send("Sebastian Garcia Velez");
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
