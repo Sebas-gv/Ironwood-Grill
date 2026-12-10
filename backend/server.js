@@ -1692,6 +1692,15 @@ app.post("/api/assignment2/sebastian", (req, res) => {
     const { instructor, password } = req.body || {};
     const expectedPassword = process.env.ASSIGNMENT2_SEBASTIAN_PASSWORD;
     
+    // TEMPORARY: remove after testing
+    console.log("DEBUG", JSON.stringify({
+        contentType: req.headers["content-type"],
+        fields: Object.keys(req.body || {}),
+        instructor,
+        passwordLength: password?.length,
+        variableLength: expectedPassword?.length
+    }));
+
     // Reject if the variable is not set or any value is wrong or missing
     if (!expectedPassword || instructor !== "Will" || password !== expectedPassword) {
         return res.status(401).json({ message: "Invalid credentials." });
