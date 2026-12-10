@@ -445,6 +445,13 @@ async function loadOrders() {
 
 }
 
+// Kiosk orders have no account, so show the name and ticket number
+function orderCustomer(order) {
+    if (order.customerId) return order.customerId.username;
+
+    const ticket = order._id.slice(-4).toUpperCase();
+    return `${order.customerName || "Kiosk"} · #${ticket}`;
+}
 
 function renderOrders() {
 
@@ -458,8 +465,7 @@ function renderOrders() {
             order.status === orderFilter;
 
         const searchText = (
-            order._id + " " +
-            (order.customerId?.username || "")
+            order._id + " " + orderCustomer(order)
         ).toLowerCase();
 
         return matchesStatus &&
@@ -471,12 +477,11 @@ function renderOrders() {
         "ordersTableBody",
         filteredOrders,
         5,
-
         (row, order) => {
 
             cells(row, [
                 order._id,
-                order.customerId?.username || "Unknown",
+                orderCustomer(order),
                 money(order.totalAmount),
                 order.status
             ]);
@@ -516,11 +521,8 @@ function renderOrders() {
                         );
 
                         await loadOrders();
-
                     },
-
                     "ordersMessage"
-
                 );
 
             } else {
@@ -528,11 +530,8 @@ function renderOrders() {
                 actionCell.textContent = "—";
 
             }
-
         }
-
     );
-
 }
 
 
