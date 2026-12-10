@@ -19,7 +19,7 @@ import {
   sendOrderReadyEmail,
   sendPasswordResetEmail
 } from "./services/emailService.js"; 
-import kioskRoutes from "./KioskRoutes.js";
+import kioskRoutes from "./kioskRoutes.js";
 
 // Connect to the database
 await connectDB();
