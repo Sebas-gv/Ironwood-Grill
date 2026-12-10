@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiosk | Ironwood Grill</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="kiosk.js" defer></script>
+</head>
+<body class="kiosk-page">
+
+    <header>
+        <p>IRONWOOD GRILL</p>
+    </header>
+
+    <main>
+        <section id="orderScreen">
+            <h1 class="menu-title">Order Here</h1>
+
+            <!-- Products are loaded dynamically from MongoDB -->
+            <div id="products" class="menu-grid"></div>
+
+            <form id="orderForm" class="order-summary">
+                <h2>Order Summary</h2>
+
+                <p>Cart: <span id="cart-count">0</span> items</p>
+                <div id="cart"></div>
+
+                <p>Subtotal: $<span id="subtotal">0.00</span></p>
+                <p>GST: (5%) $<span id="gst">0.00</span></p>
+                <p>Total: $<span id="total">0.00</span></p>
+
+                <label for="customerName">Name for your order</label>
+                <input id="customerName" maxlength="30" autocomplete="off" required>
+
+                <button id="generate-receipt" type="submit" disabled>Place Order</button>
+                <button id="reset-order" type="button">Start Over</button>
+            </form>
+        </section>
+
+        <section id="doneScreen" class="order-summary kiosk-done" hidden>
+            <h2>Thank you!</h2>
+            <p>Your order number is</p>
+            <p id="ticket" class="kiosk-ticket"></p>
+            <p>Total: $<span id="doneTotal"></span></p>
+            <button id="newOrder" class="order-btn" type="button">New Order</button>
+        </section>
+
+        <p id="message" class="empty-cart-message" role="status"></p>
+    </main>
+
+</body>
+</html>

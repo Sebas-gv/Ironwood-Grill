@@ -2446,3 +2446,60 @@ footer a {
         font-size: 13px;
     }
 }
+
+/* ==========================================
+   IN-STORE KIOSK
+   ========================================== */
+
+.kiosk-page [hidden] {
+    display: none !important;
+}
+
+.kiosk-page .menu-grid {
+    padding: 0 15px;
+}
+
+/* Bigger buttons for touch screens */
+.kiosk-page .menu-quantity-minus,
+.kiosk-page .menu-quantity-plus,
+.kiosk-page .cart-item-button {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
+}
+
+.kiosk-page #customerName {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0 20px;
+    padding: 14px;
+    font-size: 18px;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+}
+
+.kiosk-page #generate-receipt,
+.kiosk-page #reset-order {
+    min-height: 52px;
+    margin: 4px;
+    font-size: 18px;
+}
+
+.kiosk-page .kiosk-done {
+    text-align: center;
+}
+
+.kiosk-page .order-summary .kiosk-ticket {
+    color: var(--accent-color);
+    font-size: 72px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.kiosk-page .order-btn {
+    border: none;
+    cursor: pointer;
+}
