@@ -1204,7 +1204,7 @@ async function loadSales() {
                     transaction.orderId,
 
                     transaction.customerId?.username ||
-                        "Unknown",
+                        "Kiosk",
 
                     money(transaction.amount),
 
