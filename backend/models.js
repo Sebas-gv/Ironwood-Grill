@@ -31,7 +31,14 @@ export const Product = model('Product', new Schema({
 }, withCreatedAt));
 
 export const Order = model('Order', new Schema({
-    customerId: linkTo('User'),
+    source: { type: String, enum: ['online', 'kiosk'], default: 'online' },
+    // Only online orders belong to a user account
+    customerId: {
+        type: ObjectId,
+        ref: 'User',
+        required: function () { return this.source === 'online'; }
+    },
+    customerName: { type: String, trim: true, maxlength: 30 }, // kiosk orders
     items: [{
         productId: linkTo('Product'),
         quantity: { type: Number, required: true, min: 1, max: 20 },
@@ -48,7 +55,7 @@ export const Inventory = model('Inventory', new Schema({
 
 export const Transaction = model('Transaction', new Schema({
     orderId: { ...linkTo('Order'), unique: true },
-    customerId: linkTo('User'),
+    customerId: { type: ObjectId, ref: 'User' }, // empty for kiosk orders
     amount,
     paymentStatus: text,
     paymentMethod: text
